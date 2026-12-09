@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Discover voice actor birthdays and their notable roles.">
+  <meta name="description" content="Discover voice actor birthdays and their notable roles - Update World Anime.">
   <title>Seiyuu Birthday | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,23 +18,84 @@
     <div id="sidebar-root"></div>
     <div class="main-wrap">
       <div id="topbar-root"></div>
+
       <main class="page-content" id="main-content">
         <div class="content-stack">
+
+          <!-- 1. Page Header -->
           <div class="page-header">
             <div class="page-header-left">
               <h1 class="page-title">Seiyuu Birthday</h1>
               <p class="page-desc">Discover voice actor birthdays and their notable roles.</p>
             </div>
+            <div class="page-header-actions">
+              <button class="btn btn-primary" id="btn-add-seiyuu" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add Seiyuu</span>
+              </button>
+            </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Struktur layout global (sidebar, topbar, footer, token desain) sudah aktif. Konten khusus halaman "Seiyuu Birthday" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda, tanpa mengubah desain yang sudah ditetapkan.</p>
+
+          <!-- 2. Filter Panel -->
+          <section class="filter-bar" aria-label="Filters">
+            <div class="filter-grid seiyuu-filters">
+              <div class="form-group">
+                <label class="form-label" for="seiyuu-search">Seiyuu Name</label>
+                <div class="input-wrap has-icon-left">
+                  <span class="input-icon-left" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                  <input class="form-input" id="seiyuu-search" type="search" placeholder="Search by name...">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="seiyuu-month">Month</label>
+                <select class="form-select" id="seiyuu-month">
+                  <option value="all">All Months</option>
+                  <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                  <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                  <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                  <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="seiyuu-date">Date</label>
+                <select class="form-select" id="seiyuu-date">
+                  <option value="all">All Dates</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="seiyuu-gender">Gender</label>
+                <select class="form-select" id="seiyuu-gender">
+                  <option value="all">All</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="form-group filter-actions">
+                <label class="form-label" aria-hidden="true">&nbsp;</label>
+                <button class="btn btn-ghost" id="seiyuu-reset" type="button">Reset Filters</button>
+              </div>
+            </div>
           </section>
+
+          <!-- 3. Seiyuu Cards -->
+          <section aria-label="Seiyuu birthday list">
+            <div class="seiyuu-grid" id="seiyuu-grid"></div>
+            <p class="empty-state" id="seiyuu-empty" style="display:none;">No seiyuu match the current filters.</p>
+          </section>
+
+          <!-- 4. Pagination -->
+          <nav class="pagination" aria-label="Pagination">
+            <p class="pagination-info" id="seiyuu-page-info">Showing 0 seiyuu</p>
+            <div class="pagination-controls" id="seiyuu-pagination"></div>
+          </nav>
+
         </div>
       </main>
+
       <div id="footer-root"></div>
     </div>
   </div>
+
   <script type="module" src="../js/pages/seiyuu-birthday.js"></script>
 </body>
 </html>

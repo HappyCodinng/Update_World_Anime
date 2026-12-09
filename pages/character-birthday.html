@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Celebrate anime character birthdays and never miss a special day.">
+  <meta name="description" content="Celebrate anime character birthdays - Update World Anime.">
   <title>Character Birthday | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,23 +18,94 @@
     <div id="sidebar-root"></div>
     <div class="main-wrap">
       <div id="topbar-root"></div>
+
       <main class="page-content" id="main-content">
         <div class="content-stack">
+
+          <!-- 1. Page Header -->
           <div class="page-header">
             <div class="page-header-left">
               <h1 class="page-title">Character Birthday</h1>
               <p class="page-desc">Celebrate anime character birthdays and never miss a special day.</p>
             </div>
+            <div class="page-header-actions">
+              <button class="btn btn-primary" id="btn-add-character" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add Character</span>
+              </button>
+            </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Struktur layout global (sidebar, topbar, footer, token desain) sudah aktif. Konten khusus halaman "Character Birthday" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda, tanpa mengubah desain yang sudah ditetapkan.</p>
+
+          <!-- 2. Birthday Highlight -->
+          <section class="birthday-highlight card" aria-label="Today's birthday highlight">
+            <img class="highlight-photo" id="highlight-photo" src="../assets/images/characters/placeholder-person.svg" alt="Character photo">
+            <div class="highlight-info">
+              <p class="label-sm text-primary highlight-label">CELEBRATING TODAY</p>
+              <h2 class="highlight-name" id="highlight-name">Megumi Fushiguro</h2>
+              <p class="highlight-meta" id="highlight-anime">Jujutsu Kaisen</p>
+              <p class="highlight-date">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span id="highlight-date">December 22</span>
+              </p>
+            </div>
+            <div class="highlight-wishes">
+              <p class="wishes-count" id="highlight-wishes">1,284</p>
+              <p class="wishes-label">Birthday wishes</p>
+            </div>
           </section>
+
+          <!-- 3. Filter Panel -->
+          <section class="filter-bar" aria-label="Filters">
+            <div class="filter-grid char-filters">
+              <div class="form-group">
+                <label class="form-label" for="char-search">Search Character or Anime</label>
+                <div class="input-wrap has-icon-left">
+                  <span class="input-icon-left" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                  <input class="form-input" id="char-search" type="search" placeholder="Search by name or anime...">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="char-month">Month</label>
+                <select class="form-select" id="char-month">
+                  <option value="all">All Months</option>
+                  <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                  <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                  <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                  <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="char-date">Date</label>
+                <select class="form-select" id="char-date">
+                  <option value="all">All Dates</option>
+                </select>
+              </div>
+              <div class="form-group filter-actions">
+                <label class="form-label" aria-hidden="true">&nbsp;</label>
+                <button class="btn btn-ghost" id="char-reset" type="button">Reset Filters</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Character Cards -->
+          <section aria-label="Character birthday list">
+            <div class="char-grid" id="character-grid"></div>
+            <p class="empty-state" id="character-empty" style="display:none;">No characters match the current filters.</p>
+          </section>
+
+          <!-- 5. Pagination -->
+          <nav class="pagination" aria-label="Pagination">
+            <p class="pagination-info" id="character-page-info">Showing 0 characters</p>
+            <div class="pagination-controls" id="character-pagination"></div>
+          </nav>
+
         </div>
       </main>
+
       <div id="footer-root"></div>
     </div>
   </div>
+
   <script type="module" src="../js/pages/character-birthday.js"></script>
 </body>
 </html>

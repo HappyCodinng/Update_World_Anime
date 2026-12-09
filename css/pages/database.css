@@ -1,2 +1,24 @@
-﻿/* Anime Database page - styles will be added in the next phase */
+﻿/* Anime Database page */
+.filter-bar { margin-bottom: 24px; }
+.filter-grid.db-filters { grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; align-items: end; }
+.db-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.db-card { background: var(--color-surface-container); border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform var(--transition), border-color var(--transition); }
+.db-card:hover { transform: translateY(-2px); border-color: #355a43; }
+.db-poster-wrap { position: relative; aspect-ratio: 0.78; overflow: hidden; background: #1a2f24; }
+.db-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+.db-poster-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.db-rating { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: rgba(11,21,16,0.72); color: #F4D98A; font-size: 11px; font-weight: 700; border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(4px); }
+.db-rating svg { width: 12px; height: 12px; stroke: #F2C76B; fill: #F2C76B; }
+.db-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.db-title { font-family: var(--font-display); font-size: 17px; line-height: 24px; font-weight: 600; color: #EDF6F1; }
+.db-year { font-size: 13px; line-height: 20px; color: var(--color-text-muted); }
+.db-status-row { margin-top: auto; padding-top: 4px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.status-pill { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid transparent; }
+.status-pill.ongoing { background: rgba(76,175,80,0.14); color:#9BE2A0; border-color: rgba(76,175,80,0.22); }
+.status-pill.finished { background: rgba(255,255,255,0.05); color:#C4D4CB; border-color: rgba(255,255,255,0.08); }
+.status-pill.upcoming { background: rgba(245,158,11,0.12); color:#FCD07A; border-color: rgba(245,158,11,0.2); }
+.db-details-btn { margin-left:auto; }
 
+@media (max-width: 1280px) { .db-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } .filter-grid.db-filters { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 980px) { .db-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .filter-grid.db-filters { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px) { .db-grid { grid-template-columns: 1fr; } .filter-grid.db-filters { grid-template-columns: 1fr; } }

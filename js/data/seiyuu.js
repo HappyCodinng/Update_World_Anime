@@ -1,0 +1,8 @@
+﻿export const SEIYUU = [
+  { id: 's1', name: 'Yuki Kaji', nameJp: '梶 裕貴', birthday: '1985-09-03', birthdayLabel: 'September 3', gender: 'Male', photo: '../assets/images/seiyuu/placeholder-person.svg', roles: ['Eren Yeager (Attack on Titan)', 'Shoto Todoroki (My Hero Academia)', 'Meliodas (Seven Deadly Sins)'] },
+  { id: 's2', name: 'Kana Hanazawa', nameJp: '花澤 香菜', birthday: '1989-02-25', birthdayLabel: 'February 25', gender: 'Female', photo: '../assets/images/seiyuu/placeholder-person.svg', roles: ['Mitsuri Kanroji (Demon Slayer)', 'Akane Tsunemori (Psycho-Pass)', 'Mayuri Shiina (Steins;Gate)'] },
+  { id: 's3', name: 'Mamoru Miyano', nameJp: '宮野 真守', birthday: '1983-06-08', birthdayLabel: 'June 8', gender: 'Male', photo: '../assets/images/seiyuu/placeholder-person.svg', roles: ['Light Yagami (Death Note)', 'Rintaro Okabe (Steins;Gate)', 'Osamu Dazai (Bungo Stray Dogs)'] },
+  { id: 's4', name: 'Saori Hayami', nameJp: '早見 沙織', birthday: '1991-05-29', birthdayLabel: 'May 29', gender: 'Female', photo: '../assets/images/seiyuu/placeholder-person.svg', roles: ['Yor Forger (Spy x Family)', 'Shinobu Kocho (Demon Slayer)', 'Yukino Yukinoshita (Oregairu)'] },
+  { id: 's5', name: 'Natsuki Hanae', nameJp: '花江 夏樹', birthday: '1991-06-26', birthdayLabel: 'June 26', gender: 'Male', photo: '../assets/images/seiyuu/placeholder-person.svg', roles: ['Tanjiro Kamado (Demon Slayer)', 'Ken Kaneki (Tokyo Ghoul)', 'Okarun (Dandadan)'] },
+  { id: 's6', name: 'Aoi Yuki', nameJp: '悠木 碧', birthday: '1992-03-27', birthdayLabel: 'March 27', gender: 'Female', photo: '../assets/images/seiyuu/placeholder-person.svg', roles: ['Tanya Degurechaff (Saga of Tanya)', 'Madoka Kaname (Madoka Magica)', 'Maomao (The Apothecary Diaries)'] }
+];

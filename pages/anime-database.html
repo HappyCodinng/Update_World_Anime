@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Browse the full anime catalog with search and filters.">
+  <meta name="description" content="Browse the full anime catalog - Update World Anime.">
   <title>Anime Database | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,21 +20,88 @@
       <div id="topbar-root"></div>
       <main class="page-content" id="main-content">
         <div class="content-stack">
+
+          <!-- 1. Page Header -->
           <div class="page-header">
             <div class="page-header-left">
               <h1 class="page-title">Anime Database</h1>
               <p class="page-desc">Browse the full anime catalog with search and filters.</p>
             </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Struktur layout global (sidebar, topbar, footer, token desain) sudah aktif. Konten khusus halaman "Anime Database" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda, tanpa mengubah desain yang sudah ditetapkan.</p>
+
+          <!-- 2. Search & Filter -->
+          <section class="filter-bar" aria-label="Search and filters">
+            <div class="filter-grid db-filters">
+              <div class="form-group">
+                <label class="form-label" for="db-search">Search Title</label>
+                <div class="input-wrap has-icon-left">
+                  <span class="input-icon-left" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                  <input class="form-input" id="db-search" type="search" placeholder="Search by title...">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="db-genre">Genre</label>
+                <select class="form-select" id="db-genre">
+                  <option value="all">All Genres</option>
+                  <option value="Action">Action</option>
+                  <option value="Adventure">Adventure</option>
+                  <option value="Comedy">Comedy</option>
+                  <option value="Drama">Drama</option>
+                  <option value="Fantasy">Fantasy</option>
+                  <option value="Romance">Romance</option>
+                  <option value="Sci-Fi">Sci-Fi</option>
+                  <option value="Supernatural">Supernatural</option>
+                  <option value="Slice of Life">Slice of Life</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="db-type">Type</label>
+                <select class="form-select" id="db-type">
+                  <option value="all">All Types</option>
+                  <option value="TV">TV</option>
+                  <option value="Movie">Movie</option>
+                  <option value="OVA">OVA</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="db-status">Status</label>
+                <select class="form-select" id="db-status">
+                  <option value="all">All Status</option>
+                  <option value="Ongoing">Ongoing</option>
+                  <option value="Finished">Finished</option>
+                  <option value="Upcoming">Upcoming</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="db-sort">Sort By</label>
+                <select class="form-select" id="db-sort">
+                  <option value="title-asc">Title (A-Z)</option>
+                  <option value="title-desc">Title (Z-A)</option>
+                  <option value="rating-desc">Rating (High)</option>
+                  <option value="year-desc">Year (Newest)</option>
+                </select>
+              </div>
+            </div>
           </section>
+
+          <!-- 3. Anime Cards -->
+          <section aria-label="Anime database list">
+            <div class="db-grid" id="db-grid"></div>
+            <p class="empty-state" id="db-empty" style="display:none;">No anime match the current filters.</p>
+          </section>
+
+          <!-- 4. Pagination -->
+          <nav class="pagination" aria-label="Pagination">
+            <p class="pagination-info" id="db-page-info">Showing 0 anime</p>
+            <div class="pagination-controls" id="db-pagination"></div>
+          </nav>
+
         </div>
       </main>
       <div id="footer-root"></div>
     </div>
   </div>
+
   <script type="module" src="../js/pages/database.js"></script>
 </body>
 </html>

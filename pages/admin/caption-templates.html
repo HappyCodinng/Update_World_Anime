@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Create and manage reusable birthday caption templates.">
+  <meta name="description" content="Caption Template Management - Update World Anime Admin.">
   <title>Caption Template Management | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/pages/admin-shared.css">
   <link rel="stylesheet" href="../../css/pages/admin-caption-templates.css">
 </head>
 <body data-page="admin-caption" data-base="../.." data-admin="true">
@@ -18,23 +19,100 @@
     <div id="sidebar-root"></div>
     <div class="main-wrap">
       <div id="topbar-root"></div>
+
       <main class="page-content" id="main-content">
         <div class="content-stack">
-          <div class="page-header">
-            <div class="page-header-left">
+
+          <!-- 2. Page Header -->
+          <div class="admin-page-header">
+            <div>
+              <p class="label-sm text-primary" style="letter-spacing:1px;font-weight:700;margin-bottom:8px;">BIRTHDAY CONTENT STUDIO</p>
               <h1 class="page-title">Caption Template Management</h1>
               <p class="page-desc">Create and manage reusable birthday caption templates.</p>
             </div>
+            <div class="page-header-actions">
+              <button class="btn btn-primary" id="btn-new-template" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New Template</span>
+              </button>
+            </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman admin ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Shell admin (sidebar admin + topbar admin + token desain) sudah aktif dan halaman ini diproteksi simulasi login. Konten khusus "Caption Template Management" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda.</p>
+
+          <!-- 3. Category Tabs -->
+          <div class="tabs" id="caption-tabs" aria-label="Caption categories">
+            <button class="tab-btn is-active" type="button" data-tab="character">Character Birthday Caption</button>
+            <button class="tab-btn" type="button" data-tab="seiyuu">Seiyuu Birthday Caption</button>
+          </div>
+
+          <!-- 4. Main Content -->
+          <section class="caption-layout" aria-label="Caption template editor">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Saved Templates</h2>
+                  <p class="card-subtitle">Select a template to edit or set as default.</p>
+                </div>
+              </div>
+              <div class="card-pad">
+                <div class="saved-list" id="saved-template-list"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Template Editor</h2>
+                  <p class="card-subtitle">Use dynamic variables to personalize captions.</p>
+                </div>
+              </div>
+              <div class="card-pad">
+                <form class="editor-form" id="caption-form" novalidate>
+                  <input type="hidden" id="caption-id">
+                  <div class="editor-row">
+                    <div class="form-group">
+                      <label class="form-label" for="caption-name">Template Name</label>
+                      <input class="form-input" id="caption-name" type="text" placeholder="e.g. Warm Birthday Wish" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="caption-category">Category</label>
+                      <select class="form-select" id="caption-category">
+                        <option value="character">Character Birthday</option>
+                        <option value="seiyuu">Seiyuu Birthday</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <p class="form-label">Insert Dynamic Variables</p>
+                    <div class="chip-row" id="variable-chips"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="caption-body">Caption Body</label>
+                    <textarea class="form-textarea caption-textarea" id="caption-body" placeholder="Write your caption template here..."></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <p class="form-label">Live Preview</p>
+                    <div class="preview-box" id="caption-preview"></div>
+                  </div>
+
+                  <p class="form-feedback" id="caption-feedback" role="status" aria-live="polite"></p>
+
+                  <div class="editor-footer">
+                    <button class="btn btn-ghost" type="button" id="btn-set-default">Set as Default</button>
+                    <button class="btn btn-primary" type="submit" id="btn-save-caption">Save Template</button>
+                  </div>
+                </form>
+              </div>
+            </article>
           </section>
+
         </div>
       </main>
-
     </div>
   </div>
+
   <script type="module" src="../../js/pages/caption-templates.js"></script>
 </body>
 </html>

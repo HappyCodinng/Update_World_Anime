@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Configure poster layouts and visual presets for birthday content.">
+  <meta name="description" content="Poster Template Management - Update World Anime Admin.">
   <title>Poster Template Management | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/pages/admin-shared.css">
   <link rel="stylesheet" href="../../css/pages/admin-poster-templates.css">
 </head>
 <body data-page="admin-poster" data-base="../.." data-admin="true">
@@ -18,23 +19,161 @@
     <div id="sidebar-root"></div>
     <div class="main-wrap">
       <div id="topbar-root"></div>
+
       <main class="page-content" id="main-content">
         <div class="content-stack">
-          <div class="page-header">
-            <div class="page-header-left">
+
+          <!-- 2. Page Header -->
+          <div class="admin-page-header">
+            <div>
               <h1 class="page-title">Poster Template Management</h1>
               <p class="page-desc">Configure poster layouts and visual presets for birthday content.</p>
             </div>
+            <div class="page-header-actions">
+              <button class="btn btn-ghost" id="btn-set-default" type="button">Set Default</button>
+              <button class="btn btn-primary" id="btn-save-template" type="button">Save Template</button>
+            </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman admin ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Shell admin (sidebar admin + topbar admin + token desain) sudah aktif dan halaman ini diproteksi simulasi login. Konten khusus "Poster Template Management" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda.</p>
+
+          <!-- 3. Category Tabs -->
+          <div class="table-toolbar" style="padding:0; border:none; background:transparent; margin-bottom: 4px;">
+            <div class="table-toolbar-left tabs" id="poster-tabs">
+              <button class="tab-btn is-active" type="button" data-tab="character">Character Birthday Poster</button>
+              <button class="tab-btn" type="button" data-tab="seiyuu">Seiyuu Birthday Poster</button>
+            </div>
+            <div class="table-toolbar-right">
+              <span class="label-md text-muted">Active template:</span>
+              <span class="badge badge-primary" id="active-template-label">Emerald Portrait</span>
+            </div>
+          </div>
+
+          <!-- 4. Main Content -->
+          <section class="poster-layout" aria-label="Poster template editor">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Template Controls</h2>
+                  <p class="card-subtitle">Adjust layout and visual settings.</p>
+                </div>
+              </div>
+              <div class="card-pad">
+                <form class="poster-controls" id="poster-form">
+                  <div class="control-row">
+                    <div class="form-group">
+                      <label class="form-label" for="poster-dimensions">Poster Dimensions</label>
+                      <select class="form-select" id="poster-dimensions">
+                        <option value="1080 x 1350">1080 x 1350 (Portrait)</option>
+                        <option value="1080 x 1080">1080 x 1080 (Square)</option>
+                        <option value="1920 x 1080">1920 x 1080 (Landscape)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="poster-shape">Portrait Shape</label>
+                      <select class="form-select" id="poster-shape">
+                        <option value="Portrait 4:5">Portrait 4:5</option>
+                        <option value="Square">Square</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="control-row">
+                    <div class="form-group">
+                      <label class="form-label" for="poster-position">Portrait Position</label>
+                      <select class="form-select" id="poster-position">
+                        <option value="Center">Center</option>
+                        <option value="Left">Left</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="poster-accent">Text Color Accent</label>
+                      <select class="form-select" id="poster-accent">
+                        <option value="Emerald Light">Emerald Light</option>
+                        <option value="Gold">Gold</option>
+                        <option value="White">White</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="control-row">
+                    <div class="form-group">
+                      <label class="form-label" for="poster-typography">Typography Style</label>
+                      <select class="form-select" id="poster-typography">
+                        <option value="Poppins Bold">Poppins Bold</option>
+                        <option value="Poppins SemiBold">Poppins SemiBold</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="poster-decor">Decorative Elements</label>
+                      <select class="form-select" id="poster-decor">
+                        <option value="Soft Glow">Soft Glow</option>
+                        <option value="Minimal Lines">Minimal Lines</option>
+                        <option value="None">None</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <p class="form-label">Assets</p>
+                    <div class="control-assets">
+                      <button type="button" class="asset-btn" id="asset-background">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                        <span>Background</span>
+                      </button>
+                      <button type="button" class="asset-btn" id="asset-decor">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg>
+                        <span>Decorations</span>
+                      </button>
+                      <button type="button" class="asset-btn" id="asset-logo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>
+                        <span>Brand Logo</span>
+                      </button>
+                    </div>
+                    <p class="form-hint" id="asset-hint">Gunakan tombol di atas untuk memilih preset aset (simulasi). Upload file nyata akan ditambahkan saat backend tersedia.</p>
+                  </div>
+
+                  <p class="form-feedback" id="poster-feedback" role="status" aria-live="polite"></p>
+                </form>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Live Poster Preview</h2>
+                  <p class="card-subtitle">Preview updates as you change settings.</p>
+                </div>
+                <span class="poster-size-label" id="poster-size-label">1080 x 1350</span>
+              </div>
+              <div class="poster-preview-wrap">
+                <div class="poster-canvas" id="poster-canvas" data-accent="emerald" data-pos="center" data-style="glow" data-bg="gradient">
+                  <div class="poster-bg-glow"></div>
+                  <div class="poster-inner">
+                    <p class="poster-brand">UPDATE WORLD ANIME</p>
+                    <div class="poster-photo-ring">
+                      <img class="poster-photo" id="poster-preview-photo" src="../../assets/images/characters/placeholder-person.svg" alt="Character portrait">
+                    </div>
+                    <p class="poster-badge" id="poster-badge">HAPPY BIRTHDAY</p>
+                    <h3 class="poster-name" id="poster-preview-name">Megumi Fushiguro</h3>
+                    <p class="poster-anime" id="poster-preview-anime">Jujutsu Kaisen</p>
+                    <p class="poster-date" id="poster-preview-date">December 22</p>
+                    <div class="poster-footer">
+                      <div class="poster-footer-brand">
+                        <img src="../../assets/images/logo.svg" alt="Logo">
+                        <span>Update World Anime</span>
+                      </div>
+                      <span class="poster-url">updateworldanime.com</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
           </section>
+
         </div>
       </main>
-
     </div>
   </div>
+
   <script type="module" src="../../js/pages/poster-templates.js"></script>
 </body>
 </html>

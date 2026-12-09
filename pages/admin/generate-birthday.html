@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Generate birthday captions and poster previews from templates.">
+  <meta name="description" content="Generate Birthday Content - Update World Anime Admin.">
   <title>Generate Birthday Content | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/pages/admin-shared.css">
+  <link rel="stylesheet" href="../../css/pages/admin-poster-templates.css">
   <link rel="stylesheet" href="../../css/pages/admin-generate.css">
 </head>
 <body data-page="admin-generate" data-base="../.." data-admin="true">
@@ -18,23 +20,135 @@
     <div id="sidebar-root"></div>
     <div class="main-wrap">
       <div id="topbar-root"></div>
+
       <main class="page-content" id="main-content">
         <div class="content-stack">
-          <div class="page-header">
-            <div class="page-header-left">
+
+          <!-- 2. Page Header -->
+          <div class="admin-page-header">
+            <div>
               <h1 class="page-title">Generate Birthday Content</h1>
               <p class="page-desc">Generate birthday captions and poster previews from templates.</p>
             </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman admin ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Shell admin (sidebar admin + topbar admin + token desain) sudah aktif dan halaman ini diproteksi simulasi login. Konten khusus "Generate Birthday Content" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda.</p>
+
+          <!-- 3. Workflow Tabs -->
+          <div class="tabs" id="generate-tabs" aria-label="Workflow type">
+            <button class="tab-btn is-active" type="button" data-tab="character">Character Birthday Workflow</button>
+            <button class="tab-btn" type="button" data-tab="seiyuu">Seiyuu Birthday Workflow</button>
+          </div>
+
+          <!-- 4. Main Content -->
+          <section class="generate-layout" aria-label="Generate content workspace">
+            <div class="generate-panel">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Configure Source &amp; Templates</h2>
+                    <p class="card-subtitle">Choose a source and templates to generate content.</p>
+                  </div>
+                </div>
+                <div class="card-pad">
+                  <div class="panel-block">
+                    <p class="panel-block-title" id="source-label">Select Character from Database</p>
+                    <div class="form-group">
+                      <label class="form-label" for="source-select" id="source-select-label">Character</label>
+                      <select class="form-select" id="source-select"></select>
+                    </div>
+                  </div>
+
+                  <div class="generate-divider"></div>
+
+                  <div class="panel-block">
+                    <p class="panel-block-title">Select Caption Template</p>
+                    <div class="form-group">
+                      <label class="form-label" for="caption-select">Caption Template</label>
+                      <select class="form-select" id="caption-select"></select>
+                    </div>
+                  </div>
+
+                  <div class="generate-divider"></div>
+
+                  <div class="panel-block">
+                    <p class="panel-block-title">Select Poster Template</p>
+                    <div class="form-group">
+                      <label class="form-label" for="poster-select">Poster Template</label>
+                      <select class="form-select" id="poster-select"></select>
+                    </div>
+                  </div>
+
+                  <p class="form-feedback" id="generate-feedback" role="status" aria-live="polite"></p>
+
+                  <div class="generate-actions">
+                    <button class="btn btn-primary btn-block" type="button" id="btn-generate">Generate Content</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="generate-panel">
+              <article class="card preview-export-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Generated Preview &amp; Export</h2>
+                    <p class="card-subtitle">Review the generated caption and poster.</p>
+                  </div>
+                  <span class="preview-status"><span class="status-dot" aria-hidden="true"></span><span id="preview-status-text">Ready to export</span></span>
+                </div>
+                <div class="preview-split">
+                  <div class="preview-left">
+                    <div class="mini-poster poster-canvas" id="gen-poster" data-accent="emerald" data-pos="center" data-style="glow" data-bg="gradient">
+                      <div class="poster-bg-glow"></div>
+                      <div class="poster-inner">
+                        <p class="poster-brand">UPDATE WORLD ANIME</p>
+                        <div class="poster-photo-ring">
+                          <img class="poster-photo" id="gen-photo" src="../../assets/images/characters/placeholder-person.svg" alt="Portrait">
+                        </div>
+                        <p class="poster-badge">HAPPY BIRTHDAY</p>
+                        <h3 class="poster-name" id="gen-name">Megumi Fushiguro</h3>
+                        <p class="poster-anime" id="gen-sub">Jujutsu Kaisen</p>
+                        <p class="poster-date" id="gen-date">December 22</p>
+                        <div class="poster-footer">
+                          <div class="poster-footer-brand">
+                            <img src="../../assets/images/logo.svg" alt="Logo">
+                            <span>Update World Anime</span>
+                          </div>
+                          <span class="poster-url">updateworldanime.com</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="preview-right">
+                    <p class="generated-caption-title">Generated Caption (Editable)</p>
+                    <textarea class="caption-output" id="gen-caption" placeholder="Generated caption will appear here..."></textarea>
+                    <div class="preview-buttons">
+                      <button class="btn btn-secondary btn-block" type="button" id="btn-download-poster">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>
+                        <span>Download Poster as PNG</span>
+                      </button>
+                      <div class="preview-buttons-row">
+                        <button class="btn btn-ghost" type="button" id="btn-copy-caption">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <span>Copy Caption</span>
+                        </button>
+                        <button class="btn btn-ghost" type="button" id="btn-regenerate">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                          <span>Regenerate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
           </section>
+
         </div>
       </main>
-
     </div>
   </div>
+
   <script type="module" src="../../js/pages/generate-birthday.js"></script>
 </body>
 </html>

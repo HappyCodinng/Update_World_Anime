@@ -1,2 +1,46 @@
-﻿/* Poster Template Management page - styles will be added in the next phase */
+﻿/* Poster Template page */
+.poster-layout { display:grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px; align-items:start; }
+.poster-controls { display:flex; flex-direction:column; gap: 18px; }
+.control-row { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.control-assets { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 4px; }
+.asset-btn { height: 44px; border-radius: var(--radius-default); border: 1px solid var(--color-outline); background:#101F17; color:#D7E6DD; font-size: 13px; font-weight: 500; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition: all var(--transition); }
+.asset-btn:hover { border-color:#3a5a48; background:#152a20; }
+.asset-btn svg { width: 16px; height: 16px; stroke: currentColor; fill:none; stroke-width:1.8; }
 
+.poster-preview-wrap { padding: 20px; display:flex; flex-direction:column; align-items:center; gap: 14px; }
+.poster-size-label { font-size: 12px; color: var(--color-text-muted); font-weight: 500; }
+.poster-canvas {
+  width: min(100%, 420px);
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #3a5a48;
+  background: linear-gradient(180deg, #1a3d2a 0%, #102219 55%, #0b1712 100%);
+  position: relative;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+}
+.poster-bg-glow { position:absolute; inset:0; background: radial-gradient(ellipse 70% 45% at 50% 25%, rgba(76,175,80,0.28), transparent 70%); pointer-events:none; }
+.poster-inner { position:absolute; inset:0; padding: 28px 24px 20px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; }
+.poster-brand { font-size: 10px; letter-spacing: 1.6px; font-weight: 700; color: #BFE6C5; text-transform: uppercase; margin-bottom: 18px; }
+.poster-photo-ring { width: 170px; height: 170px; border-radius: 999px; padding: 5px; background: linear-gradient(180deg, #7ED286, #2f7d4b); margin: 10px 0 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.poster-photo { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display:block; background:#20392b; border: 4px solid #102219; }
+.poster-badge { display:inline-flex; padding: 6px 14px; border-radius: 999px; background: rgba(76,175,80,0.18); border:1px solid rgba(76,175,80,0.28); color:#CFF0D3; font-size: 10px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase; }
+.poster-name { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 700; color:#F3FAF6; margin-bottom: 8px; text-wrap: balance; }
+.poster-anime { font-size: 14px; line-height: 20px; color:#CFE0D6; margin-bottom: 10px; }
+.poster-date { font-size: 13px; line-height: 18px; color:#A9DDB4; font-weight: 600; margin-bottom: auto; }
+.poster-footer { width:100%; display:flex; align-items:flex-end; justify-content:space-between; gap: 12px; margin-top: 18px; }
+.poster-footer-brand { display:flex; align-items:center; gap: 8px; color:#DCEAE2; font-size: 11px; font-weight: 600; }
+.poster-footer-brand img { width: 20px; height: 20px; border-radius: 6px; }
+.poster-url { font-size: 10px; color:#8FA79A; }
+
+.poster-canvas[data-accent="gold"] .poster-photo-ring { background: linear-gradient(180deg, #F2C76B, #9b6a1f); }
+.poster-canvas[data-accent="gold"] .poster-badge, .poster-canvas[data-accent="gold"] .poster-date { color:#F7E3A6; }
+.poster-canvas[data-pos="left"] .poster-inner { align-items:flex-start; text-align:left; }
+.poster-canvas[data-pos="left"] .poster-photo-ring { align-self:flex-start; }
+.poster-canvas[data-style="minimal"] .poster-bg-glow { display:none; }
+.poster-canvas[data-style="minimal"] { background: #101f17; }
+.poster-canvas[data-bg="solid"] { background: #13271c; }
+.poster-canvas[data-bg="solid"] .poster-bg-glow { display:none; }
+
+@media (max-width: 1100px) { .poster-layout { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .control-row { grid-template-columns: 1fr; } .control-assets { grid-template-columns: 1fr; } .poster-name { font-size: 26px; line-height: 32px; } .poster-photo-ring { width: 140px; height: 140px; } }

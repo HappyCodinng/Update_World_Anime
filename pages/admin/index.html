@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Monitor key metrics and manage content operations.">
+  <meta name="description" content="Admin Dashboard - Update World Anime.">
   <title>Admin Dashboard | Update World Anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/layout.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/pages/admin-shared.css">
   <link rel="stylesheet" href="../../css/pages/admin-dashboard.css">
 </head>
 <body data-page="admin-dashboard" data-base="../.." data-admin="true">
@@ -18,23 +19,131 @@
     <div id="sidebar-root"></div>
     <div class="main-wrap">
       <div id="topbar-root"></div>
+
       <main class="page-content" id="main-content">
         <div class="content-stack">
-          <div class="page-header">
-            <div class="page-header-left">
+
+          <!-- 2. Page Header -->
+          <div class="admin-page-header">
+            <div>
               <h1 class="page-title">Admin Dashboard</h1>
               <p class="page-desc">Monitor key metrics and manage content operations.</p>
             </div>
+            <div class="page-header-actions">
+              <button class="btn btn-primary" id="btn-new-entry" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New Entry</span>
+              </button>
+            </div>
           </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman admin ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Shell admin (sidebar admin + topbar admin + token desain) sudah aktif dan halaman ini diproteksi simulasi login. Konten khusus "Admin Dashboard" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda.</p>
+          <div class="admin-header-divider"></div>
+
+          <!-- 3. Statistics Cards -->
+          <section class="stat-grid-4" aria-label="Statistics">
+            <article class="card stat-card-admin">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Total Anime</span>
+                <span class="stat-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5"/></svg></span>
+              </div>
+              <p class="stat-card-value" id="stat-total-anime">0</p>
+            </article>
+            <article class="card stat-card-admin">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Total Characters</span>
+                <span class="stat-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></span>
+              </div>
+              <p class="stat-card-value" id="stat-total-characters">0</p>
+            </article>
+            <article class="card stat-card-admin">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Recommendations</span>
+                <span class="stat-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg></span>
+              </div>
+              <p class="stat-card-value" id="stat-total-recs">0</p>
+            </article>
+            <article class="card stat-card-admin">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Contact Messages</span>
+                <span class="stat-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m22 6-10 7L2 6"/></svg></span>
+              </div>
+              <p class="stat-card-value" id="stat-total-messages">0</p>
+            </article>
           </section>
+
+          <!-- 4. Quick Actions + Recent Activity -->
+          <section class="admin-split" aria-label="Quick actions and recent activity">
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Quick Actions</h2>
+              </div>
+              <div class="panel-body">
+                <div class="quick-actions-grid">
+                  <a class="quick-action-btn" href="./data-management.html?tab=anime">
+                    <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5"/></svg></span>
+                    <span>Manage Anime</span>
+                  </a>
+                  <a class="quick-action-btn" href="./data-management.html?tab=characters">
+                    <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></span>
+                    <span>Manage Birthday</span>
+                  </a>
+                  <a class="quick-action-btn" href="./data-management.html?tab=recommendations">
+                    <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg></span>
+                    <span>Recommendations</span>
+                  </a>
+                  <a class="quick-action-btn" href="./poster-templates.html">
+                    <span class="quick-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                    <span>Upload Images</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Recent Activity</h2>
+              </div>
+              <div class="panel-body">
+                <ul class="activity-list" id="activity-list">
+                  <!-- Rendered by JS -->
+                </ul>
+              </div>
+            </article>
+          </section>
+
+          <!-- 5. Data Table -->
+          <section class="table-card" aria-label="Data overview">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left tabs" id="dash-tabs">
+                <button class="tab-btn is-active" type="button" data-tab="anime">Anime Data</button>
+                <button class="tab-btn" type="button" data-tab="characters">Characters</button>
+                <button class="tab-btn" type="button" data-tab="recommendations">Recommendations</button>
+              </div>
+              <div class="table-toolbar-right">
+                <div class="input-wrap has-icon-left toolbar-search">
+                  <span class="input-icon-left" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                  <input class="form-input" id="dash-table-search" type="search" placeholder="Filter table...">
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="dash-table-head"></thead>
+                <tbody id="dash-table-body"></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <p class="pagination-info" id="dash-table-info">Showing 0 entries</p>
+              <div class="pagination-controls" id="dash-table-pagination"></div>
+            </div>
+          </section>
+
         </div>
       </main>
-      <div id="footer-root"></div>
+
+      <div id="admin-footer-root"></div>
     </div>
   </div>
+
   <script type="module" src="../../js/pages/admin-dashboard.js"></script>
 </body>
 </html>

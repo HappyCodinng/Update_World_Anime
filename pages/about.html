@@ -20,21 +20,116 @@
       <div id="topbar-root"></div>
       <main class="page-content" id="main-content">
         <div class="content-stack">
-          <div class="page-header">
-            <div class="page-header-left">
-              <h1 class="page-title">About Us</h1>
-              <p class="page-desc">Learn more about Update World Anime and the team behind it.</p>
+
+          <!-- 1. Hero About Us -->
+          <section class="about-hero card" aria-label="About hero">
+            <div class="about-hero-inner">
+              <div class="about-hero-copy">
+                <p class="about-hero-label"><span class="eyebrow-dot" aria-hidden="true" style="width:7px;height:7px;border-radius:999px;background:var(--color-primary);box-shadow:0 0 0 4px rgba(76,175,80,0.12);display:inline-block;"></span>ABOUT THE PROJECT</p>
+                <h1 class="about-hero-title">About Update <span class="text-primary">World Anime</span></h1>
+                <p class="about-hero-desc">A calm, curated space built for anime fans who want clear updates, meaningful highlights, and a community that celebrates the stories we love.</p>
+              </div>
+              <div class="about-hero-media" aria-hidden="true">
+                <img src="../assets/images/hero-forest.svg" alt="">
+                <div class="about-hero-overlay"></div>
+              </div>
             </div>
-          </div>
-          <section class="placeholder-block" aria-label="Page in progress">
-            <h2>Halaman ini sedang disiapkan (Fase berikutnya)</h2>
-            <p>Struktur layout global (sidebar, topbar, footer, token desain) sudah aktif. Konten khusus halaman "About Us" akan diimplementasikan pada fase berikutnya sesuai spesifikasi desain Anda, tanpa mengubah desain yang sudah ditetapkan.</p>
           </section>
+
+          <!-- 2. Our Story -->
+          <section class="about-story" aria-labelledby="our-story-title">
+            <div class="about-story-copy">
+              <p class="label-sm text-primary" style="letter-spacing:1px;font-weight:700;margin-bottom:10px;">OUR STORY</p>
+              <h2 class="section-title" id="our-story-title">Built by fans, for fans.</h2>
+              <p>Update World Anime started as a simple idea: make anime updates feel easy, beautiful, and reliable. Instead of jumping between scattered sources, fans deserve one place to follow airing schedules, remember character birthdays, and discover thoughtful recommendations.</p>
+              <p>We focus on calm design and useful information—so you can spend less time searching and more time enjoying the anime you love. Every feature is shaped by what the community actually needs.</p>
+            </div>
+            <div class="about-story-media">
+              <img src="../assets/images/hero-forest.svg" alt="Fantasy forest illustration">
+            </div>
+          </section>
+
+          <!-- 3. Vision & Mission -->
+          <section class="vm-grid" aria-label="Vision and mission">
+            <article class="card vm-card">
+              <div class="vm-head">
+                <span class="vm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+                <h2 class="headline-sm" style="color:#F1F8F4;">Our Vision</h2>
+              </div>
+              <p>To become a trusted, cozy hub where anime fans around the world can stay connected to the series, characters, and creators they care about—without the noise.</p>
+            </article>
+            <article class="card vm-card">
+              <div class="vm-head">
+                <span class="vm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg></span>
+                <h2 class="headline-sm" style="color:#F1F8F4;">Our Mission</h2>
+              </div>
+              <p>To deliver accurate anime updates, celebrate the people behind the stories, and curate recommendations that help fans discover their next favorite series with confidence.</p>
+            </article>
+          </section>
+
+          <!-- 4. Values & Community Activities -->
+          <section class="values-activities" aria-label="Values and community activities">
+            <div class="va-col">
+              <h2 class="section-title">Our Values</h2>
+              <div class="va-stack">
+                <article class="card va-card">
+                  <h3>Accuracy First</h3>
+                  <p>We prioritize clear, reliable information so fans can trust every schedule, birthday, and update we share.</p>
+                </article>
+                <article class="card va-card">
+                  <h3>Calm Craftsmanship</h3>
+                  <p>We believe good design should feel peaceful. Every screen is crafted to be readable, consistent, and enjoyable.</p>
+                </article>
+              </div>
+            </div>
+            <div class="va-col">
+              <h2 class="section-title">Community Activities</h2>
+              <div class="va-stack">
+                <article class="card va-card">
+                  <h3>Weekly Watch Parties</h3>
+                  <p>We gather the community to watch and discuss selected episodes together, making every season more fun.</p>
+                </article>
+                <article class="card va-card">
+                  <h3>Daily Birthday Spotlights</h3>
+                  <p>We celebrate character and seiyuu birthdays with highlights that bring fans together around shared favorites.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Team -->
+          <section aria-labelledby="team-title">
+            <div class="section-head" style="margin-bottom:20px;">
+              <div>
+                <h2 class="section-title" id="team-title">Editorial &amp; Community Team</h2>
+                <p class="section-desc">The people who keep Update World Anime running with care.</p>
+              </div>
+            </div>
+            <div class="team-grid">
+              <article class="card team-card">
+                <img class="team-avatar" src="../assets/images/team/placeholder-person.svg" alt="Team member photo">
+                <h3 class="team-name">Aiko Tanaka</h3>
+                <p class="team-role">Editor in Chief</p>
+              </article>
+              <article class="card team-card">
+                <img class="team-avatar" src="../assets/images/team/placeholder-person.svg" alt="Team member photo">
+                <h3 class="team-name">Rafi Pratama</h3>
+                <p class="team-role">Community Manager</p>
+              </article>
+              <article class="card team-card">
+                <img class="team-avatar" src="../assets/images/team/placeholder-person.svg" alt="Team member photo">
+                <h3 class="team-name">Mina Sato</h3>
+                <p class="team-role">Content Curator</p>
+              </article>
+            </div>
+          </section>
+
         </div>
       </main>
       <div id="footer-root"></div>
     </div>
   </div>
+
   <script type="module" src="../js/pages/about.js"></script>
 </body>
 </html>
