@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Admin login - Update World Anime.">
+  <title>Admin Login | Update World Anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/pages/admin-login.css">
+</head>
+<body data-page="admin-login" data-base="../..">
+  <main class="login-page" id="main-content">
+    <section class="login-card card" aria-label="Admin login form">
+      <div class="login-brand">
+        <span class="login-logo"><img src="../../assets/images/logo.svg" alt="Update World Anime logo"></span>
+        <p class="login-site-id label-sm">UPDATE WORLD ANIME</p>
+        <h1 class="login-title">Welcome Back, Admin</h1>
+        <p class="login-desc body-md">Sign in to manage anime data, templates, and birthday content.</p>
+      </div>
+
+      <form class="login-form" id="admin-login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-identity">Email or Username</label>
+          <div class="input-wrap has-icon-left">
+            <span class="input-icon-left" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+            </span>
+            <input class="form-input" id="login-identity" name="identity" type="text" autocomplete="username" placeholder="Enter your email or username" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-wrap has-icon-left has-icon-right">
+            <span class="input-icon-left" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+            </span>
+            <input class="form-input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button type="button" class="password-toggle" id="toggle-password" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" class="icon-eye" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+              <svg viewBox="0 0 24 24" class="icon-eye-off" aria-hidden="true" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 1 0 2.8 2.8"/><path d="M9.5 5.1A11.4 11.4 0 0 1 12 4.8c6.5 0 10 7.2 10 7.2a15.6 15.6 0 0 1-3.8 4.7M6.2 6.3C2.8 8.2 1 12 1 12s3.5 7.2 10 7.2c1.8 0 3.4-.5 4.8-1.1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-options">
+          <label class="remember-me">
+            <input type="checkbox" id="remember-me" name="remember">
+            <span class="remember-box" aria-hidden="true"></span>
+            <span class="remember-label">Remember Me</span>
+          </label>
+          <a class="forgot-link" href="#" id="forgot-password-link">Forgot Password?</a>
+        </div>
+
+        <p class="form-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="btn btn-primary btn-block login-submit">Sign In to Admin Console</button>
+      </form>
+
+      <div class="login-back">
+        <a class="back-link" href="../../index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Back to Public Website</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../../js/pages/admin-login.js"></script>
+</body>
+</html>

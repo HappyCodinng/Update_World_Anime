@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Update World Anime - Your calm destination for anime updates, birthdays, and community recommendations.">
+  <title>Home | Update World Anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/pages/home.css">
+</head>
+<body data-page="home" data-base=".">
+  <div class="app-shell">
+    <div id="sidebar-root"></div>
+
+    <div class="main-wrap">
+      <div id="topbar-root"></div>
+
+      <main class="page-content" id="main-content">
+        <div class="content-stack">
+
+          <!-- 1. Hero Section -->
+          <section class="hero-banner card" aria-label="Welcome banner">
+            <div class="hero-inner">
+              <div class="hero-copy">
+                <p class="hero-eyebrow label-md">
+                  <span class="eyebrow-dot" aria-hidden="true"></span>
+                  YOUR DAILY ANIME COMPANION
+                </p>
+                <h1 class="display-lg hero-title">Discover What's <span class="text-primary">Airing</span>,<br>Celebrate Who's<br>Born Today.</h1>
+                <p class="body-lg hero-desc">Update World Anime brings airing schedules, character birthdays, seiyuu highlights, and curated recommendations into one calm, beautiful space.</p>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="./pages/anime-airing.html">Explore Airing Anime</a>
+                  <a class="btn btn-ghost" href="./pages/character-birthday.html">See Birthdays</a>
+                </div>
+              </div>
+              <div class="hero-media" aria-hidden="true">
+                <div class="hero-media-frame">
+                  <img src="./assets/images/hero-forest.svg" alt="" class="hero-image">
+                  <div class="hero-media-overlay"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Statistics -->
+          <section aria-label="Statistics" class="stats-grid">
+            <article class="stat-card card card-pad">
+              <div class="stat-top">
+                <span class="stat-label label-md">TOTAL ANIME</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5"/></svg>
+                </span>
+              </div>
+              <p class="stat-value" id="stat-anime">128</p>
+              <p class="stat-note body-md text-muted"><span class="stat-trend">+6</span> this season</p>
+            </article>
+            <article class="stat-card card card-pad">
+              <div class="stat-top">
+                <span class="stat-label label-md">TOTAL CHARACTERS</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+                </span>
+              </div>
+              <p class="stat-value" id="stat-characters">342</p>
+              <p class="stat-note body-md text-muted"><span class="stat-trend">+18</span> added recently</p>
+            </article>
+            <article class="stat-card card card-pad">
+              <div class="stat-top">
+                <span class="stat-label label-md">COMMUNITY MEMBERS</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M17 21a7 7 0 0 0-10 0"/><circle cx="12" cy="8" r="3.2"/><path d="M22 21a5 5 0 0 0-7.5-4.3"/><circle cx="18.5" cy="9.5" r="2.5"/></svg>
+                </span>
+              </div>
+              <p class="stat-value" id="stat-members">2.4K</p>
+              <p class="stat-note body-md text-muted"><span class="stat-trend">Growing</span> every week</p>
+            </article>
+          </section>
+
+          <!-- 3. Anime Currently Airing -->
+          <section aria-labelledby="airing-heading" class="section-block">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title" id="airing-heading">Anime Currently Airing</h2>
+                <p class="section-desc">Fresh episodes and ongoing series to keep on your radar.</p>
+              </div>
+              <a class="link-action" href="./pages/anime-airing.html">
+                View All
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="airing-grid" id="home-airing-grid">
+              <!-- Cards rendered by JS -->
+            </div>
+          </section>
+
+          <!-- 4. Weekly Recommendations + Birthday -->
+          <section class="home-split" aria-label="Recommendations and birthdays">
+            <div class="split-left">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">Weekly Recommendations</h2>
+                  <p class="section-desc">Hand-picked series worth your time this week.</p>
+                </div>
+              </div>
+              <article class="featured-rec card">
+                <div class="featured-rec-media">
+                  <img src="./assets/images/posters/placeholder-poster.svg" alt="Featured recommendation poster">
+                  <span class="badge badge-accent featured-badge">Featured Pick</span>
+                </div>
+                <div class="featured-rec-body">
+                  <p class="label-sm text-primary featured-label">EDITOR'S CHOICE</p>
+                  <h3 class="headline-md featured-title">Frieren: Beyond Journey's End</h3>
+                  <div class="meta-row featured-meta">
+                    <span class="meta-item">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg>
+                      9.2
+                    </span>
+                    <span class="dot-sep">Fantasy</span>
+                    <span class="dot-sep">Adventure</span>
+                  </div>
+                  <p class="body-md text-muted featured-desc">A quiet, powerful journey about time, memory, and what it means to truly know someone. A must-watch for fans of thoughtful storytelling.</p>
+                  <a class="btn btn-secondary" href="./pages/weekly-recommendations.html">See Recommendations</a>
+                </div>
+              </article>
+            </div>
+
+            <div class="split-right">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">Birthdays</h2>
+                  <p class="section-desc">Celebrate anime characters today.</p>
+                </div>
+              </div>
+              <article class="birthday-today card card-pad">
+                <div class="birthday-today-head">
+                  <p class="label-sm text-primary">CHARACTER BIRTHDAY TODAY</p>
+                </div>
+                <div class="birthday-today-body">
+                  <div class="birthday-person">
+                    <img class="birthday-avatar" src="./assets/images/characters/placeholder-person.svg" alt="Character photo">
+                    <div class="birthday-person-info">
+                      <h3 class="headline-sm">Megumi Fushiguro</h3>
+                      <p class="body-md text-muted">Jujutsu Kaisen</p>
+                      <p class="birthday-date">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        December 22
+                      </p>
+                    </div>
+                  </div>
+                  <a class="btn btn-ghost btn-block" href="./pages/character-birthday.html">View All Birthdays</a>
+                </div>
+              </article>
+
+              <article class="upcoming-birthdays card">
+                <div class="upcoming-head">
+                  <h3 class="title-md">Upcoming Birthdays</h3>
+                </div>
+                <ul class="upcoming-list" id="home-upcoming-birthdays">
+                  <!-- Rendered by JS -->
+                </ul>
+              </article>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <div id="footer-root"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/pages/home.js"></script>
+</body>
+</html>

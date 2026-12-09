@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a5b3f"/><stop offset="100%" stop-color="#13281d"/></linearGradient></defs>
+  <rect width="300" height="300" fill="url(#a)"/>
+  <circle cx="150" cy="115" r="52" fill="#7fb894" opacity="0.35"/>
+  <ellipse cx="150" cy="320" rx="120" ry="140" fill="#1a3a28"/>
+  <text x="150" y="275" font-family="Arial,sans-serif" font-size="16" fill="#a9ccb7" text-anchor="middle">Photo</text>
+</svg>

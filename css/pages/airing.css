@@ -1,0 +1,23 @@
+﻿/* Anime Airing page */
+.page-header { margin-bottom: 20px; }
+.filter-bar { margin-bottom: 24px; }
+.airing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.anime-card { background: var(--color-surface-container); border: 1px solid var(--color-outline-variant); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; transition: transform var(--transition), border-color var(--transition); }
+.anime-card:hover { transform: translateY(-2px); border-color: #355a43; }
+.anime-poster-wrap { position: relative; aspect-ratio: 0.78; overflow: hidden; background: #1a2f24; }
+.anime-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+.anime-poster-wrap .badge { position: absolute; top: 12px; left: 12px; z-index: 2; }
+.anime-card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.anime-title { font-family: var(--font-display); font-size: 17px; line-height: 24px; font-weight: 600; color: #EDF6F1; }
+.anime-meta-line { font-size: 13px; line-height: 20px; color: var(--color-text-muted); }
+.anime-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; font-size: 13px; line-height: 20px; }
+.anime-episode { color: #D7E6DD; font-weight: 500; }
+.anime-schedule { color: var(--color-text-muted); white-space: nowrap; }
+
+@media (max-width: 1280px) { .airing-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .airing-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .airing-cards-grid { grid-template-columns: 1fr; } }

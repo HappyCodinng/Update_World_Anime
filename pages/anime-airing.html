@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse currently airing anime - Update World Anime.">
+  <title>Anime Airing | Update World Anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/airing.css">
+</head>
+<body data-page="airing" data-base="..">
+  <div class="app-shell">
+    <div id="sidebar-root"></div>
+    <div class="main-wrap">
+      <div id="topbar-root"></div>
+
+      <main class="page-content" id="main-content">
+        <div class="content-stack">
+
+          <!-- 1. Page Header -->
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1 class="page-title">Anime Airing</h1>
+              <p class="page-desc">Track currently airing series and keep up with the latest episodes.</p>
+            </div>
+            <div class="page-header-actions">
+              <button class="btn btn-primary" id="btn-add-anime" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add New Anime</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Filter Panel -->
+          <section class="filter-bar" aria-label="Filters">
+            <div class="filter-grid cols-5">
+              <div class="form-group">
+                <label class="form-label" for="filter-search">Search Title</label>
+                <div class="input-wrap has-icon-left">
+                  <span class="input-icon-left" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                  <input class="form-input" id="filter-search" type="search" placeholder="Search by title...">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-season">Season</label>
+                <select class="form-select" id="filter-season">
+                  <option value="all">All Seasons</option>
+                  <option value="winter">Winter</option>
+                  <option value="spring">Spring</option>
+                  <option value="summer">Summer</option>
+                  <option value="fall" selected>Fall</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-year">Year</label>
+                <select class="form-select" id="filter-year">
+                  <option value="2026" selected>2026</option>
+                  <option value="2025">2025</option>
+                  <option value="2024">2024</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-genre">Genre</label>
+                <select class="form-select" id="filter-genre">
+                  <option value="all">All Genres</option>
+                  <option value="action">Action</option>
+                  <option value="adventure">Adventure</option>
+                  <option value="fantasy">Fantasy</option>
+                  <option value="comedy">Comedy</option>
+                  <option value="drama">Drama</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-status">Status</label>
+                <select class="form-select" id="filter-status">
+                  <option value="all">All Status</option>
+                  <option value="ongoing" selected>Ongoing</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="finished">Finished</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Anime Cards -->
+          <section aria-label="Airing anime list">
+            <div class="airing-cards-grid" id="airing-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </section>
+
+          <!-- 4. Pagination -->
+          <nav class="pagination" aria-label="Pagination">
+            <p class="pagination-info" id="pagination-info">Showing 1-8 of 24 anime</p>
+            <div class="pagination-controls" id="pagination-controls">
+              <button class="page-btn" type="button" aria-label="Previous page" disabled>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button class="page-btn is-active" type="button">1</button>
+              <button class="page-btn" type="button">2</button>
+              <button class="page-btn" type="button">3</button>
+              <button class="page-btn" type="button" aria-label="Next page">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </nav>
+
+        </div>
+      </main>
+
+      <div id="footer-root"></div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/airing.js"></script>
+</body>
+</html>
