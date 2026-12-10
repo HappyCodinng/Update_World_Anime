@@ -88,7 +88,7 @@ const CONFIG = {
   characters: {
     label: 'Character',
     storage: 'characters',
-    columns: ['Photo', 'Name', 'Anime', 'Birthday', 'Wishes', 'Actions'],
+    columns: ['Photo', 'Name', 'Anime', 'Birthday', 'Popularity', 'Actions'],
     search: (c,q) => c.name.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q),
     row: (c) => `
       <tr>
@@ -96,7 +96,7 @@ const CONFIG = {
         <td class="cell-title">${esc(c.name)}</td>
         <td class="cell-muted">${esc(c.anime)}</td>
         <td>${esc(c.birthdayLabel || monthDayLabel(c.birthday) || '-')}</td>
-        <td>${esc(String(c.wishes ?? 0))}</td>
+        <td>${esc(c.popularity || '-')}</td>
         <td class="td-actions"><div class="table-actions">
           <button class="icon-btn" type="button" data-edit="${esc(c.id)}" aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
           <button class="icon-btn danger" type="button" data-delete="${esc(c.id)}" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M7 6l1 14h8l1-14"/></svg></button>
@@ -106,13 +106,13 @@ const CONFIG = {
       ${field('name','Character Name','text', item.name||'', 'e.g. Megumi Fushiguro', true)}
       ${field('anime','Anime','text', item.anime||'', 'e.g. Jujutsu Kaisen', true)}
       ${field('birthday','Birthday (date)','date', item.birthday||'', '', true)}
-      ${field('wishes','Birthday Wishes','number', item.wishes ?? 0, '0')}
+      ${field('popularity','Tingkat Kepopuleran','select', item.popularity || 'Populer', '', false, ['Sangat Populer','Populer','Kurang Tersorot','Tidak Tersorot Sama Sekali'])}
       ${field('photo','Photo URL/Path','text', item.photo || '../../assets/images/characters/placeholder-person.svg', 'path or URL', false, null, true)}
     `,
     read: () => ({
       name: val('name'), anime: val('anime'), birthday: val('birthday'),
       birthdayLabel: monthDayLabel(val('birthday')),
-      wishes: Number(val('wishes')||0),
+      popularity: val('popularity') || 'Populer',
       photo: assetPath(val('photo')) || '../../assets/images/characters/placeholder-person.svg'
     }),
     validate: (d) => d.name && d.anime && d.birthday

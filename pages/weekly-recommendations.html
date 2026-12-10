@@ -52,52 +52,13 @@
             </div>
           </article>
 
-          <!-- 3. Filter Panel -->
-          <section class="filter-bar" aria-label="Filters">
-            <div class="filter-grid cols-3">
-              <div class="form-group">
-                <label class="form-label" for="rec-search">Search Anime</label>
-                <div class="input-wrap has-icon-left">
-                  <span class="input-icon-left" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-                  <input class="form-input" id="rec-search" type="search" placeholder="Search by title...">
-                </div>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="rec-genre">Genre</label>
-                <select class="form-select" id="rec-genre">
-                  <option value="all">All Genres</option>
-                  <option value="Action">Action</option>
-                  <option value="Adventure">Adventure</option>
-                  <option value="Comedy">Comedy</option>
-                  <option value="Drama">Drama</option>
-                  <option value="Fantasy">Fantasy</option>
-                  <option value="Romance">Romance</option>
-                  <option value="Sci-Fi">Sci-Fi</option>
-                  <option value="Slice of Life">Slice of Life</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="rec-year">Release Year</label>
-                <select class="form-select" id="rec-year">
-                  <option value="all">All Years</option>
-                  <option value="2024">2024</option>
-                  <option value="2023">2023</option>
-                  <option value="2022">2022</option>
-                  <option value="2018">2018</option>
-                  <option value="2017">2017</option>
-                  <option value="2005">2005</option>
-                </select>
-              </div>
-            </div>
-          </section>
-
-          <!-- 4. Recommendation Cards -->
+          <!-- 3. Recommendation Cards -->
           <section aria-label="Recommendation list">
             <div class="rec-grid" id="rec-grid"></div>
             <p class="empty-state" id="rec-empty" style="display:none;">No recommendations match the current filters.</p>
           </section>
 
-          <!-- 5. Pagination -->
+          <!-- 4. Pagination -->
           <nav class="pagination" aria-label="Pagination">
             <p class="pagination-info" id="rec-page-info">Showing 0 recommendations</p>
             <div class="pagination-controls" id="rec-pagination"></div>

@@ -17,22 +17,13 @@ export function renderPublicFooter() {
             </div>
           </div>
         </div>
-        <div class="footer-col">
-          <h3 class="footer-col-title">Quick Links</h3>
-          <nav class="footer-links" aria-label="Quick links">
-            <a href="${base}/index.html">Home</a>
-            <a href="${base}/pages/anime-airing.html">Anime Airing</a>
-            <a href="${base}/pages/weekly-recommendations.html">Recommendations</a>
-            <a href="${base}/pages/anime-database.html">Anime Database</a>
-            <a href="${base}/pages/about.html">About Us</a>
-          </nav>
-        </div>
+
         <div class="footer-col">
           <h3 class="footer-col-title">Community</h3>
           <div class="footer-socials" aria-label="Social media">
-            <a class="social-link" href="#" aria-label="Instagram" title="Instagram">${icons.instagram}</a>
-            <a class="social-link" href="#" aria-label="X / Twitter" title="X">${icons.x}</a>
-            <a class="social-link" href="#" aria-label="YouTube" title="YouTube">${icons.youtube}</a>
+            <a class="social-link" href="https://www.tiktok.com/@update_world_anime?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">${icons.tiktok}</a>
+            <a class="social-link" href="https://whatsapp.com/channel/0029VatuFgXKmCPJcSdJL01r" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="WhatsApp Channel">${icons.whatsapp}</a>
+            <a class="social-link" href="https://discord.gg/pU7WCVV6q" target="_blank" rel="noopener noreferrer" aria-label="Discord Server" title="Discord">${icons.discord}</a>
           </div>
           <p class="footer-copy">© ${year} Update World Anime.<br>Built for anime fans.</p>
         </div>

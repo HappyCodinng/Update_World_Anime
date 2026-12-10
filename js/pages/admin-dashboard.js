@@ -60,14 +60,14 @@ function getTableConfig(){
   if (state.tab === 'characters') {
     const rows = getCharacters().filter(c => !q || c.name.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q));
     return {
-      columns: ['Name', 'Anime', 'Birthday', 'Wishes'],
+      columns: ['Name', 'Anime', 'Birthday', 'Popularity'],
       rows,
       render: (c) => `
         <tr>
           <td class="cell-title">${esc(c.name)}</td>
           <td class="cell-muted">${esc(c.anime)}</td>
           <td>${esc(c.birthdayLabel || c.birthday || '-')}</td>
-          <td>${esc(String(c.wishes ?? '-'))}</td>
+          <td>${esc(c.popularity || '-')}</td>
         </tr>`
     };
   }
@@ -169,21 +169,13 @@ function renderAdminFooter(){
             <p class="admin-footer-desc">Admin console for managing anime content, birthdays, and community updates.</p>
           </div>
         </div>
-        <div class="admin-footer-col">
-          <h4>Quick Links</h4>
-          <nav class="admin-footer-links" aria-label="Admin quick links">
-            <a href="${base}/index.html">Public Home</a>
-            <a href="${base}/pages/anime-database.html">Anime Database</a>
-            <a href="${base}/pages/weekly-recommendations.html">Recommendations</a>
-            <a href="${base}/pages/contact.html">Contact</a>
-          </nav>
-        </div>
+
         <div class="admin-footer-col">
           <h4>Community</h4>
           <div class="footer-socials" aria-label="Social media">
-            <a class="social-link" href="#" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1"/></svg></a>
-            <a class="social-link" href="#" aria-label="X" title="X"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
-            <a class="social-link" href="#" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M22.5 7.2a2.7 2.7 0 0 0-1.9-1.9C18.9 4.8 12 4.8 12 4.8s-6.9 0-8.6.5A2.7 2.7 0 0 0 1.5 7.2 28 28 0 0 0 1 12a28 28 0 0 0 .5 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 8.6.5 8.6.5s6.9 0 8.6-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 23 12a28 28 0 0 0-.5-4.8Z"/><path d="m9.8 15.3 5.7-3.3-5.7-3.3v6.6Z" fill="currentColor" stroke="none"/></svg></a>
+            <a class="social-link" href="https://www.tiktok.com/@update_world_anime?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v10.2a3.7 3.7 0 1 1-3-3.6V6.4a6.9 6.9 0 1 0 6.2 6.8V8a8.3 8.3 0 0 0 3.8 1.2V6a5.1 5.1 0 0 1-3.8-3H14Z" fill="currentColor" stroke="none"/></svg></a>
+            <a class="social-link" href="https://whatsapp.com/channel/0029VatuFgXKmCPJcSdJL01r" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="WhatsApp Channel"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.9 6.9L4 19l.7-4A8 8 0 1 1 20 11.5Z"/><path d="M8.5 9.2c.2-.5.4-.5.7-.5h.6c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.3.5c-.1.2-.3.4-.1.7.2.3.8 1.3 1.9 2 .9.6 1.6.8 1.9.6l.6-.7c.2-.2.4-.2.6-.1l2 .9c.2.1.4.3.4.5 0 .3 0 .9-.3 1.3-.3.4-1 .8-2 .8-.9 0-2-.2-3.8-1.2-2.2-1.2-3.6-3.9-3.7-4.1-.1-.2-.9-1.2-.9-2.3 0-1.1.5-1.8.8-2.1Z" fill="currentColor" stroke="none"/></svg></a>
+            <a class="social-link" href="https://discord.gg/pU7WCVV6q" target="_blank" rel="noopener noreferrer" aria-label="Discord Server" title="Discord"><svg viewBox="0 0 24 24"><path d="M8.5 7.5A9 9 0 0 1 12 6.8c1.2 0 2.4.2 3.5.7l.5-.8a10.5 10.5 0 0 1 2.8 1.4c1.1 1.7 1.8 3.8 2 6.2a10.2 10.2 0 0 1-3.8 2.2l-1-1.7c.5-.2 1-.5 1.4-.8-.4.2-1.2.6-2.2.9-1 .3-2.1.4-3.2.4s-2.2-.1-3.2-.4c-1-.3-1.8-.7-2.2-.9.4.3.9.6 1.4.8l-1 1.7A10.2 10.2 0 0 1 3.2 14c.2-2.4.9-4.5 2-6.2A10.5 10.5 0 0 1 8 6.4l.5 1.1Z"/><path d="M9.5 12.5a1.2 1.2 0 1 0 0 .1Zm5 0a1.2 1.2 0 1 0 0 .1Z" fill="currentColor" stroke="none"/></svg></a>
           </div>
           <p class="admin-footer-copy">© ${year} Update World Anime.<br>Admin Console.</p>
         </div>

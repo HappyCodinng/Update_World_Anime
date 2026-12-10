@@ -39,12 +39,12 @@ function renderHighlight(){
   const name = document.getElementById('highlight-name');
   const anime = document.getElementById('highlight-anime');
   const date = document.getElementById('highlight-date');
-  const wishes = document.getElementById('highlight-wishes');
+  const popularity = document.getElementById('highlight-popularity');
   if (photo) { photo.src = pick.photo; photo.alt = pick.name + ' photo'; }
   if (name) name.textContent = pick.name;
   if (anime) anime.textContent = pick.anime;
   if (date) date.textContent = pick.birthdayLabel;
-  if (wishes) wishes.textContent = Number(pick.wishes || 0).toLocaleString('en-US');
+  if (popularity) popularity.textContent = pick.popularity || 'Tidak Tersorot Sama Sekali';
 }
 
 function renderGrid(){
@@ -68,6 +68,7 @@ function renderGrid(){
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>${esc(c.birthdayLabel)}</span>
         </p>
+        <p class="char-popularity"><span class="char-popularity-label">Popularitas:</span> ${esc(c.popularity || 'Tidak Tersorot Sama Sekali')}</p>
       </div>
     </article>
   `).join('');

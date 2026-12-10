@@ -1,15 +1,15 @@
 ﻿/* Weekly Recommendations page */
-.featured-rec { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); overflow: hidden; margin-bottom: 24px; }
-.featured-rec-media { position: relative; min-height: 340px; background: #1a2f24; }
+.featured-rec { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); overflow: hidden; margin-bottom: 24px; }
+.featured-rec-media { position: relative; min-height: 240px; max-height: 280px; background: #1a2f24; }
 .featured-rec-media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.75) brightness(0.82); }
-.featured-badge { position: absolute; top: 16px; left: 16px; }
-.featured-rec-body { padding: 28px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
+.featured-badge { position: absolute; top: 14px; left: 14px; }
+.featured-rec-body { padding: 22px 24px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; }
 .featured-label { letter-spacing: 1px; font-weight: 700; }
 .featured-title { color: #F1F8F4; }
 .featured-meta { gap: 6px; display:flex; align-items:center; flex-wrap:wrap; color: var(--color-text-muted); font-size: 13px; }
 .featured-meta .meta-item { display: inline-flex; align-items: center; gap: 6px; color: #E7D8A8; font-weight: 500; }
 .featured-meta svg { width: 14px; height: 14px; stroke: #F2C76B; fill: #F2C76B; flex: 0 0 14px; }
-.featured-desc { max-width: 520px; margin-bottom: 6px; color: var(--color-text-muted); font-size: 14px; line-height: 22px; }
+.featured-desc { max-width: 620px; margin-bottom: 4px; color: var(--color-text-muted); font-size: 14px; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 .filter-bar { margin-bottom: 24px; }
 .rec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
@@ -27,5 +27,5 @@
 .rec-body .btn { margin-top: auto; align-self: flex-start; }
 
 @media (max-width: 1280px) { .rec-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 980px) { .featured-rec { grid-template-columns: 1fr; } .featured-rec-media { min-height: 260px; } }
+@media (max-width: 980px) { .featured-rec { grid-template-columns: 1fr; } .featured-rec-media { min-height: 200px; max-height: 240px; } }
 @media (max-width: 640px) { .rec-grid { grid-template-columns: 1fr; } .featured-rec-body { padding: 22px; } }

@@ -39,29 +39,6 @@ function renderCards(items) {
   if (info) info.textContent = `Showing 1-${items.length} of 24 anime`;
 }
 
-function wireFilters() {
-  const search = document.getElementById('filter-search');
-  const status = document.getElementById('filter-status');
-  const genre = document.getElementById('filter-genre');
-  const apply = () => {
-    const q = (search?.value || '').toLowerCase().trim();
-    const st = (status?.value || 'all').toLowerCase();
-    const g = (genre?.value || 'all').toLowerCase();
-    const filtered = ANIME.filter((a) => {
-      const matchQ = !q || a.title.toLowerCase().includes(q) || a.studio.toLowerCase().includes(q);
-      const matchS = st === 'all' || a.status.toLowerCase() === st;
-      const matchG = g === 'all' || a.genres.toLowerCase().includes(g);
-      return matchQ && matchS && matchG;
-    });
-    renderCards(filtered);
-  };
-  [search, status, genre].forEach(el => {
-    if (!el) return;
-    el.addEventListener('input', apply);
-    el.addEventListener('change', apply);
-  });
-}
-
 function wireAddButton() {
   const btn = document.getElementById('btn-add-anime');
   if (!btn) return;
@@ -73,11 +50,10 @@ function wireAddButton() {
 
 function init() {
   renderPublicSidebar('airing');
-  renderPublicTopbar({ searchPlaceholder: 'Search anime, characters, or seiyuu...' });
+  renderPublicTopbar({ showSearch: false });
   renderPublicFooter();
   initShell();
   renderCards(ANIME);
-  wireFilters();
   wireAddButton();
 }
 

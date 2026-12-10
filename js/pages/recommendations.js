@@ -149,23 +149,12 @@ function closeModal(){
   document.body.style.overflow = '';
 }
 
-function wireFilters(){
-  const search = document.getElementById('rec-search');
-  const genre = document.getElementById('rec-genre');
-  const year = document.getElementById('rec-year');
-  const apply = ()=>{ state.page=1; renderGrid(); };
-  search?.addEventListener('input', e=>{ state.q=e.target.value; apply(); });
-  genre?.addEventListener('change', e=>{ state.genre=e.target.value; apply(); });
-  year?.addEventListener('change', e=>{ state.year=e.target.value; apply(); });
-}
-
 function init(){
   renderPublicSidebar('recommendations');
-  renderPublicTopbar({ searchPlaceholder: 'Search anime, characters, or seiyuu...' });
+  renderPublicTopbar({ showSearch: false });
   renderPublicFooter();
   initShell();
   renderFeatured();
-  wireFilters();
   renderGrid();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

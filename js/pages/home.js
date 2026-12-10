@@ -11,12 +11,19 @@ const AIRING_ANIME = [
   { title: 'Spy x Family Season 3', studio: 'Wit Studio', genres: 'Comedy, Action', episode: 'Ep 8', schedule: 'Sat, 23:00', status: 'Ongoing', poster: './assets/images/posters/placeholder-poster.svg' },
 ];
 
-const UPCOMING_BIRTHDAYS = [
-  { name: 'Levi Ackerman', anime: 'Attack on Titan', date: 'Dec 25', photo: './assets/images/characters/placeholder-person.svg' },
-  { name: 'Hinata Hyuga', anime: 'Naruto', date: 'Dec 27', photo: './assets/images/characters/placeholder-person.svg' },
-  { name: 'Satoru Gojo', anime: 'Jujutsu Kaisen', date: 'Dec 29', photo: './assets/images/characters/placeholder-person.svg' },
-  { name: 'Nezuko Kamado', anime: 'Demon Slayer', date: 'Dec 28', photo: './assets/images/characters/placeholder-person.svg' },
-];
+function formatMonthDay(date) {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function getUpcomingBirthdays() {
+  const today = new Date();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+
+  // Hanya tampilkan 1 item: besok dari hari ini
+  return [
+    { name: 'Levi Ackerman', anime: 'Attack on Titan', date: formatMonthDay(tomorrow), photo: './assets/images/characters/placeholder-person.svg' },
+  ];
+}
 
 function escapeHtml(str = '') {
   return String(str)
@@ -51,7 +58,8 @@ function renderAiringCards() {
 function renderUpcomingBirthdays() {
   const list = document.getElementById('home-upcoming-birthdays');
   if (!list) return;
-  list.innerHTML = UPCOMING_BIRTHDAYS.map((p) => `
+  const items = getUpcomingBirthdays();
+  list.innerHTML = items.map((p) => `
     <li class="upcoming-item">
       <img class="upcoming-avatar" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)} photo" loading="lazy">
       <div class="upcoming-meta">

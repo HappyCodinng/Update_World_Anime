@@ -61,7 +61,7 @@
   border-top: 1px solid var(--color-outline-variant);
   background: #0A1410;
 }
-.admin-footer-grid { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,0.7fr) minmax(0,0.8fr); gap: 28px; align-items:start; }
+.admin-footer-grid { display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,0.8fr); gap: 28px; align-items:start; }
 .admin-footer-brand { display:flex; gap: 14px; align-items:flex-start; }
 .admin-footer-brand .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }
 .admin-footer-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #F1F8F4; margin-bottom: 6px; }
