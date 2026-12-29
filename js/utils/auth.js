@@ -9,9 +9,10 @@
  *   1. window.UWA_API_BASE
  *   2. <meta name="uwa-api-base" content="...">
  *   3. document.body.dataset.apiBase
- *   4. http://<page-hostname>:3002 for local dev hosts (localhost/127.0.0.1),
+ *   4. http://<page-hostname>:3002 for local dev hosts (localhost/127.0.0.1/::1),
  *      so the HttpOnly cookie stays same-site when the page is opened via
- *      either form; otherwise http://localhost:3002 (backend default)
+ *      either form
+ *   5. https://api.updateworldanime.my.id (production fallback)
  */
 
 const LEGACY_SESSION_KEY = 'uwa_admin_session'; // demo-era key, cleaned up on use
@@ -40,7 +41,7 @@ function resolveApiBase() {
       return `http://${host}:3002`;
     }
   }
-  return 'http://localhost:3002';
+  return 'https://api.updateworldanime.my.id';
 }
 
 export const API_BASE = resolveApiBase();

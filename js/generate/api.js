@@ -10,8 +10,8 @@
  *   1. window.UWA_API_BASE
  *   2. <meta name="uwa-api-base" content="...">
  *   3. document.body.dataset.apiBase
- *   4. http://<page-hostname>:3002 for local dev hosts (localhost/127.0.0.1),
- *      otherwise http://localhost:3002 (backend default)
+ *   4. http://<page-hostname>:3002 for local dev hosts (localhost/127.0.0.1/::1)
+ *   5. https://api.updateworldanime.my.id (production fallback)
  */
 
 function resolveBase() {
@@ -29,7 +29,7 @@ function resolveBase() {
       return `http://${host}:3002`;
     }
   }
-  return "http://localhost:3002";
+  return "https://api.updateworldanime.my.id";
 }
 
 export const API_BASE = resolveBase();
