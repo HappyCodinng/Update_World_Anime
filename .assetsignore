@@ -1,0 +1,16 @@
+﻿.git/
+.vscode/
+backend/
+node_modules/
+Form Perencanaan Website.html
+Form Perencanaan Website_files/
+.env
+.env.*
+.dev.vars*
+.wrangler/
+*.log
+backups/
+README.md
+.gitignore
+wrangler.jsonc
+.assetsignore
