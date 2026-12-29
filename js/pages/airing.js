@@ -2,23 +2,67 @@
 import { renderPublicTopbar } from '../components/topbar-public.js';
 import { renderPublicFooter } from '../components/footer-public.js';
 import { initShell } from '../app.js';
+import { API_BASE } from '../utils/auth.js';
 
-const ANIME = [
-  { title: 'Sousou no Frieren S2', studio: 'Studio Madhouse', genres: 'Adventure, Fantasy', episode: 'Ep 18', schedule: 'Fri, 22:00', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'Jujutsu Kaisen Culling Game', studio: 'MAPPA', genres: 'Action, Supernatural', episode: 'Ep 10', schedule: 'Thu, 23:00', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'One Piece', studio: 'Toei Animation', genres: 'Adventure, Action', episode: 'Ep 1124', schedule: 'Sun, 09:30', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'Spy x Family Season 3', studio: 'Wit Studio', genres: 'Comedy, Action', episode: 'Ep 8', schedule: 'Sat, 23:00', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'Kaiju No. 8 Season 2', studio: 'Production I.G', genres: 'Action, Sci-Fi', episode: 'Ep 6', schedule: 'Sat, 22:30', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'Blue Box', studio: 'Telecom Animation Film', genres: 'Sports, Romance', episode: 'Ep 22', schedule: 'Thu, 20:00', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'Dandadan Season 2', studio: 'Science SARU', genres: 'Action, Comedy', episode: 'Ep 11', schedule: 'Fri, 00:00', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-  { title: 'My Hero Academia: Vigilantes', studio: 'Bones Film', genres: 'Action, Hero', episode: 'Ep 9', schedule: 'Mon, 22:00', status: 'Ongoing', poster: '../assets/images/posters/placeholder-poster.svg' },
-];
+let ANIME = [];
+const loadState = { loading: false, error: false };
 
 function esc(s='') { return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+
+function normalizePoster(p) {
+  p = String(p || '');
+  if (p.startsWith('../../assets/')) return '../' + p.slice('../../'.length);
+  return p || '../assets/images/posters/placeholder-poster.svg';
+}
+
+function formatTime(t) {
+  const m = String(t || '').match(/^(\d{1,2}:\d{2})/);
+  return m ? m[1] : String(t || '');
+}
+
+function adaptAiring(row) {
+  const scheduleParts = [row.airing_day, formatTime(row.airing_time)].filter(Boolean);
+  return {
+    id: row.id,
+    title: row.title || '',
+    studio: row.studio || '',
+    genres: (row.genres || []).map(g => (typeof g === 'string' ? g : g.name)).join(', '),
+    status: row.status || 'Airing',
+    rating: row.rating != null ? Number(row.rating) : '',
+    year: row.release_year ?? '',
+    poster: normalizePoster(row.poster_url),
+    episode: row.episode_current != null ? `Ep ${row.episode_current}` : '',
+    schedule: scheduleParts.join(', ')
+  };
+}
+
+async function loadAiring() {
+  const res = await fetch(`${API_BASE}/api/anime?status=Airing&limit=200`, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const rows = Array.isArray(json.data) ? json.data : [];
+  ANIME = rows.map(adaptAiring);
+}
 
 function renderCards(items) {
   const grid = document.getElementById('airing-grid');
   if (!grid) return;
+  const info = document.getElementById('pagination-info');
+  if (loadState.loading) {
+    grid.innerHTML = '<p class="empty-state">Loading…</p>';
+    if (info) info.textContent = 'Loading…';
+    return;
+  }
+  if (loadState.error) {
+    grid.innerHTML = '<p class="empty-state">Gagal memuat data anime. Periksa koneksi backend lalu refresh halaman.</p>';
+    if (info) info.textContent = 'Gagal memuat data';
+    return;
+  }
+  if (!items.length) {
+    grid.innerHTML = '<p class="empty-state">Belum ada anime yang sedang tayang.</p>';
+    if (info) info.textContent = 'Showing 0-0 of 0 anime';
+    return;
+  }
   grid.innerHTML = items.map((a) => `
     <article class="anime-card">
       <div class="anime-poster-wrap">
@@ -32,29 +76,32 @@ function renderCards(items) {
           <span class="anime-episode">${esc(a.episode)}</span>
           <span class="anime-schedule">${esc(a.schedule)}</span>
         </div>
+        <button class="btn btn-ghost btn-sm" type="button" data-detail="${esc(a.id)}" style="margin-top:10px;">Details</button>
       </div>
     </article>
   `).join('');
-  const info = document.getElementById('pagination-info');
-  if (info) info.textContent = `Showing 1-${items.length} of 24 anime`;
+  if (info) info.textContent = `Showing 1-${items.length} of ${items.length} anime`;
+  grid.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
+    window.location.href = `./anime-database.html?anime=${encodeURIComponent(btn.getAttribute('data-detail') || '')}`;
+  }));
 }
 
-function wireAddButton() {
-  const btn = document.getElementById('btn-add-anime');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
-    // Public page: direct admin to admin data management; keep action real (not fake).
-    window.location.href = '../pages/admin/data-management.html';
-  });
-}
-
-function init() {
+async function init() {
   renderPublicSidebar('airing');
   renderPublicTopbar({ showSearch: false });
   renderPublicFooter();
   initShell();
+  loadState.loading = true;
+  renderCards([]);
+  try {
+    await loadAiring();
+  } catch (_) {
+    loadState.error = true;
+    ANIME = [];
+  } finally {
+    loadState.loading = false;
+  }
   renderCards(ANIME);
-  wireAddButton();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

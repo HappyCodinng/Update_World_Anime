@@ -1,12 +1,5 @@
-﻿import { getAdminSession, setAdminSession } from '../utils/auth.js';
-
-const DEMO_USER = {
-  username: 'admin',
-  email: 'admin@updateworldanime.com',
-  password: 'admin123',
-  name: 'Admin',
-  role: 'Administrator'
-};
+﻿import { getCurrentAdmin, loginAdmin } from '../utils/auth.js';
+import { applyBranding } from '../utils/branding.js';
 
 function qs(id) { return document.getElementById(id); }
 
@@ -43,52 +36,58 @@ function initForgotPassword() {
   if (!link) return;
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    setFeedback('Fitur reset password akan tersedia saat backend/auth nyata sudah terhubung. Untuk demo, gunakan akun admin / admin123.', '');
+    setFeedback('Fitur reset password belum tersedia. Hubungi administrator untuk bantuan akses akun.', '');
   });
 }
 
 function initForm() {
   const form = qs('admin-login-form');
   if (!form) return;
-  form.addEventListener('submit', (e) => {
+  let submitting = false;
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const identity = (qs('login-identity')?.value || '').trim();
-    const password = (qs('login-password')?.value || '').trim();
-    const remember = !!qs('remember-me')?.checked;
+    const passwordInput = qs('login-password');
+    const password = passwordInput?.value || '';
+    const submitBtn = form.querySelector('[type="submit"]');
 
     if (!identity || !password) {
       setFeedback('Email/Username dan password wajib diisi.', 'is-error');
       return;
     }
 
-    const idLower = identity.toLowerCase();
-    const validIdentity = idLower === DEMO_USER.username || idLower === DEMO_USER.email;
-    const validPassword = password === DEMO_USER.password;
+    submitting = true;
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      // Backend sets the JWT as an HttpOnly cookie; the token itself is
+      // never returned to or stored by this script.
+      await loginAdmin(identity, password);
 
-    if (!validIdentity || !validPassword) {
-      setFeedback('Kredensial tidak valid. Coba username: admin dan password: admin123 (demo).', 'is-error');
-      return;
+      // Verify the cookie-backed session before entering the dashboard.
+      const admin = await getCurrentAdmin();
+      if (!admin) {
+        throw new Error('Login berhasil, tetapi sesi tidak dapat diverifikasi. Silakan coba lagi.');
+      }
+
+      setFeedback('Login berhasil. Mengalihkan ke Admin Console...', 'is-success');
+      setTimeout(redirectToDashboard, 450);
+    } catch (err) {
+      setFeedback((err && err.message) || 'Login gagal. Periksa kembali email/username dan password Anda.', 'is-error');
+    } finally {
+      submitting = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (passwordInput) passwordInput.value = '';
     }
-
-    const session = {
-      name: DEMO_USER.name,
-      role: DEMO_USER.role,
-      username: DEMO_USER.username,
-      email: DEMO_USER.email,
-      remember,
-      loggedInAt: new Date().toISOString()
-    };
-    // Simulasi login: session disimpan di localStorage (berfungsi di browser).
-    // Keamanan nyata (hash password, server session/JWT) akan ditambahkan saat backend ada.
-    setAdminSession(session);
-    setFeedback('Login berhasil. Mengalihkan ke Admin Console...', 'is-success');
-    setTimeout(redirectToDashboard, 450);
   });
 }
 
-function init() {
-  // If already logged in, go straight to dashboard.
-  const existing = getAdminSession();
+async function init() {
+  applyBranding().catch(() => {});
+  // If a valid cookie-backed session already exists, go straight to dashboard.
+  const existing = await getCurrentAdmin();
   if (existing) {
     redirectToDashboard();
     return;

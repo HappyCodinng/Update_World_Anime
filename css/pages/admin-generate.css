@@ -15,9 +15,9 @@
 .preview-left { display:flex; align-items:flex-start; justify-content:center; }
 .preview-right { display:flex; flex-direction:column; min-width:0; }
 .generated-caption-title { font-size: 14px; font-weight: 600; color:#EDF6F1; margin-bottom: 10px; }
-.caption-output { width:100%; min-height: 260px; flex: 1 1 auto; resize: vertical; padding: 14px; background:#101F17; border:1px solid var(--color-outline); border-radius: var(--radius-default); color:#DCEAE2; font-size: 14px; line-height: 24px; font-family: var(--font-body); }
+.caption-output { width:100%; min-height: 140px; max-height: 220px; flex: 0 0 auto; resize: vertical; padding: 14px; background:#101F17; border:1px solid var(--color-outline); border-radius: var(--radius-default); color:#DCEAE2; font-size: 14px; line-height: 24px; font-family: var(--font-body); }
 .preview-buttons { display:flex; flex-direction:column; gap: 10px; margin-top: 16px; }
-.preview-buttons-row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.preview-buttons-row { display:grid; grid-template-columns: 1fr; gap: 10px; }
 
 .mini-poster {
   width: min(100%, 320px);

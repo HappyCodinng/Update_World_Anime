@@ -1,2 +1,9 @@
-﻿/* Admin Dashboard page - styles will be added in the next phase */
+﻿/* Admin Dashboard page */
+button.quick-action-btn { font: inherit; cursor: pointer; width: 100%; }
+.branding-current { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+.branding-current-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-muted); }
+.branding-current-item img { width: 36px; height: 36px; object-fit: contain; background: #101F17; border: 1px solid var(--color-outline); border-radius: 8px; padding: 4px; }
+.branding-feedback { margin-top: 10px; min-height: 20px; font-size: 13px; line-height: 20px; color: var(--color-text-muted); }
+.branding-feedback.is-success { color: #9BE2A0; }
+.branding-feedback.is-error { color: #FFB4AB; }
 

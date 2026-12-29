@@ -2,12 +2,53 @@
 import { renderPublicTopbar } from '../components/topbar-public.js';
 import { renderPublicFooter } from '../components/footer-public.js';
 import { initShell } from '../app.js';
-import { RECOMMENDATIONS } from '../data/recommendations.js';
+import { API_BASE } from '../utils/auth.js';
+
+let RECOMMENDATIONS = [];
 
 const PAGE_SIZE = 4;
 let state = { q: '', genre: 'all', year: 'all', page: 1 };
 
 function esc(s=''){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+
+function normalizePoster(p) {
+  p = String(p || '');
+  if (p.startsWith('../../assets/')) return '../' + p.slice('../../'.length);
+  return p || '../assets/images/posters/placeholder-poster.svg';
+}
+
+async function loadRecommendations() {
+  const res = await fetch(`${API_BASE}/api/recommendations?limit=200`, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const rows = Array.isArray(json.data) ? json.data : [];
+  const mapped = rows.map((row) => {
+    const a = row.anime || {};
+    return {
+      id: row.id,
+      animeId: row.anime_id,
+      title: a.title || '',
+      genres: [],
+      year: a.release_year || '',
+      rating: a.rating ?? '',
+      period: row.period_label || '',
+      category: row.category || (row.is_featured ? 'Featured Pick' : 'Pick'),
+      featured: Boolean(row.is_featured),
+      poster: normalizePoster(a.poster_url),
+      description: a.synopsis || ''
+    };
+  });
+  await Promise.all(mapped.map(async (rec) => {
+    try {
+      const detailRes = await fetch(`${API_BASE}/api/anime/${encodeURIComponent(rec.animeId)}`, { credentials: 'omit' });
+      if (detailRes.ok) {
+        const detail = await detailRes.json();
+        rec.genres = (detail.data?.genres || []).map((g) => g.name);
+      }
+    } catch (_) {}
+  }));
+  RECOMMENDATIONS = mapped;
+}
 
 function getFiltered(){
   const q = state.q.toLowerCase().trim();
@@ -21,7 +62,15 @@ function getFiltered(){
 
 function renderFeatured(){
   const featured = RECOMMENDATIONS.find(r => r.featured) || RECOMMENDATIONS[0];
-  if (!featured) return;
+  if (!featured) {
+    const setEmpty = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setEmpty('featured-title', 'Belum ada rekomendasi');
+    setEmpty('featured-rating', '');
+    setEmpty('featured-genre', '');
+    setEmpty('featured-period', '');
+    setEmpty('featured-desc', 'Data belum tersedia.');
+    return;
+  }
   const set = (id, val, attr) => { const el=document.getElementById(id); if(!el) return; if(attr){ el[attr]=val; } else { el.textContent=val; } };
   set('featured-poster', featured.poster, 'src');
   const poster = document.getElementById('featured-poster');
@@ -149,12 +198,22 @@ function closeModal(){
   document.body.style.overflow = '';
 }
 
-function init(){
+async function init(){
   renderPublicSidebar('recommendations');
   renderPublicTopbar({ showSearch: false });
   renderPublicFooter();
   initShell();
+  try {
+    await loadRecommendations();
+  } catch (_) {
+    RECOMMENDATIONS = [];
+  }
   renderFeatured();
   renderGrid();
+  const hashMatch = String(window.location.hash || '').match(/^#rec-(.+)$/);
+  if (hashMatch) {
+    const rec = RECOMMENDATIONS.find((r) => String(r.id) === hashMatch[1]);
+    if (rec) openDetail(rec);
+  }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

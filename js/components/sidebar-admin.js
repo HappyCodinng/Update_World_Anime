@@ -35,12 +35,6 @@ export function renderAdminSidebar(activeKey = '') {
         ${nav}
       </nav>
       <div class="sidebar-spacer"></div>
-      <div class="sidebar-bottom">
-        <a class="nav-item" href="${base}/index.html">
-          <span class="nav-icon" aria-hidden="true">${icons.globe}</span>
-          <span class="nav-label">Public Website</span>
-        </a>
-      </div>
     </aside>
     <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
   `;

@@ -2,9 +2,11 @@
 import { renderPublicTopbar } from '../components/topbar-public.js';
 import { renderPublicFooter } from '../components/footer-public.js';
 import { initShell } from '../app.js';
-import { CHARACTERS } from '../data/characters.js';
+import { API_BASE } from '../utils/auth.js';
 
 const PAGE_SIZE = 6;
+let CHARACTERS = [];
+const loadState = { loading: false, error: false };
 let state = { q: '', month: 'all', date: 'all', page: 1 };
 
 function esc(s=''){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
@@ -16,10 +18,69 @@ function parseMonthDay(labelOrIso){
   return { month: 0, day: 0 };
 }
 
+const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+// Character birthdays display as DD MMMM without a year.
+function birthdayLabelID(c) {
+  let day = c?.birthdayDay ?? c?.birthday_day;
+  let month = c?.birthdayMonth ?? c?.birthday_month;
+  if (day == null || month == null) {
+    const parsed = parseMonthDay(c?.birthday);
+    day = parsed.day || day;
+    month = parsed.month || month;
+  }
+  if (day && month && month >= 1 && month <= 12) {
+    return `${String(day).padStart(2, '0')} ${MONTHS_ID[month - 1]}`;
+  }
+  return c?.birthdayLabel || '';
+}
+
+function normalizePhoto(p) {
+  p = String(p || '');
+  if (p.startsWith('../../assets/')) return '../' + p.slice('../../'.length);
+  return p || '../assets/images/characters/placeholder-person.svg';
+}
+
+function birthdayParts(c) {
+  let day = c?.birthdayDay ?? c?.birthday_day;
+  let month = c?.birthdayMonth ?? c?.birthday_month;
+  if (day == null || month == null) {
+    const parsed = parseMonthDay(c?.birthday);
+    day = parsed.day || day;
+    month = parsed.month || month;
+  }
+  return { day: Number(day) || 0, month: Number(month) || 0 };
+}
+
+function adaptCharacter(row) {
+  const seiyuuList = Array.isArray(row.seiyuu) ? row.seiyuu : (row.seiyuu ? [row.seiyuu] : []);
+  const seiyuuNames = seiyuuList
+    .map((s) => (s && s.name ? String(s.name) : ''))
+    .filter(Boolean);
+  return {
+    id: row.id,
+    name: row.name || '',
+    anime: (row.anime || []).map(a => a.title).filter(Boolean).join(', '),
+    seiyuu: seiyuuNames.join(', '),
+    birthdayDay: row.birthday_day ?? null,
+    birthdayMonth: row.birthday_month ?? null,
+    popularity: row.popularity_level || '',
+    photo: normalizePhoto(row.photo_url)
+  };
+}
+
+async function loadCharacters() {
+  const res = await fetch(`${API_BASE}/api/characters?limit=200`, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const rows = Array.isArray(json.data) ? json.data : [];
+  CHARACTERS = rows.map(adaptCharacter);
+}
+
 function getFiltered(){
   const q = state.q.toLowerCase().trim();
   return CHARACTERS.filter(c => {
-    const {month, day} = parseMonthDay(c.birthday);
+    const {month, day} = birthdayParts(c);
     const matchQ = !q || c.name.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q);
     const matchM = state.month === 'all' || month === Number(state.month);
     const matchD = state.date === 'all' || day === Number(state.date);
@@ -28,13 +89,34 @@ function getFiltered(){
 }
 
 function renderHighlight(){
-  // Pick today's birthday if any; otherwise pick Megumi (c1) as featured highlight.
+  if (loadState.loading || loadState.error) {
+    const name = document.getElementById('highlight-name');
+    const anime = document.getElementById('highlight-anime');
+    const date = document.getElementById('highlight-date');
+    const popularity = document.getElementById('highlight-popularity');
+    if (name) name.textContent = loadState.loading ? 'Loading…' : 'Gagal memuat data';
+    if (anime) anime.textContent = loadState.loading ? '' : 'Periksa koneksi backend lalu refresh halaman.';
+    if (date) date.textContent = '';
+    if (popularity) popularity.textContent = '';
+    return;
+  }
+  // Pick today's birthday if any; otherwise pick the first character.
   const today = new Date();
   const tm = today.getMonth() + 1;
   const td = today.getDate();
-  let pick = CHARACTERS.find(c => { const d=parseMonthDay(c.birthday); return d.month===tm && d.day===td; });
-  if (!pick) pick = CHARACTERS.find(c => c.id === 'c1') || CHARACTERS[0];
-  if (!pick) return;
+  let pick = CHARACTERS.find(c => { const d=birthdayParts(c); return d.month===tm && d.day===td; });
+  if (!pick) pick = CHARACTERS[0];
+  if (!pick) {
+    const name = document.getElementById('highlight-name');
+    const anime = document.getElementById('highlight-anime');
+    const date = document.getElementById('highlight-date');
+    const popularity = document.getElementById('highlight-popularity');
+    if (name) name.textContent = 'Belum ada data karakter';
+    if (anime) anime.textContent = 'Data belum tersedia';
+    if (date) date.textContent = '';
+    if (popularity) popularity.textContent = '';
+    return;
+  }
   const photo = document.getElementById('highlight-photo');
   const name = document.getElementById('highlight-name');
   const anime = document.getElementById('highlight-anime');
@@ -43,7 +125,7 @@ function renderHighlight(){
   if (photo) { photo.src = pick.photo; photo.alt = pick.name + ' photo'; }
   if (name) name.textContent = pick.name;
   if (anime) anime.textContent = pick.anime;
-  if (date) date.textContent = pick.birthdayLabel;
+  if (date) date.textContent = birthdayLabelID(pick);
   if (popularity) popularity.textContent = pick.popularity || 'Tidak Tersorot Sama Sekali';
 }
 
@@ -51,6 +133,25 @@ function renderGrid(){
   const grid = document.getElementById('character-grid');
   const empty = document.getElementById('character-empty');
   if (!grid) return;
+  const info = document.getElementById('character-page-info');
+  if (loadState.loading) {
+    grid.innerHTML = '<p class="empty-state">Loading…</p>';
+    if (empty) empty.style.display = 'none';
+    if (info) info.textContent = 'Loading…';
+    renderPagination(1);
+    return;
+  }
+  if (loadState.error) {
+    grid.innerHTML = '';
+    if (empty) {
+      empty.textContent = 'Gagal memuat data karakter. Periksa koneksi backend lalu refresh halaman.';
+      empty.style.display = 'block';
+    }
+    if (info) info.textContent = 'Gagal memuat data';
+    renderPagination(1);
+    return;
+  }
+  if (empty) empty.textContent = 'No characters match the current filters.';
   const items = getFiltered();
   const total = items.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -66,7 +167,7 @@ function renderGrid(){
         <p class="char-anime" title="${esc(c.anime)}">${esc(c.anime)}</p>
         <p class="char-birthday">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          <span>${esc(c.birthdayLabel)}</span>
+          <span>${esc(birthdayLabelID(c))}</span>
         </p>
         <p class="char-popularity"><span class="char-popularity-label">Popularitas:</span> ${esc(c.popularity || 'Tidak Tersorot Sama Sekali')}</p>
       </div>
@@ -74,7 +175,6 @@ function renderGrid(){
   `).join('');
 
   if (empty) empty.style.display = total === 0 ? 'block' : 'none';
-  const info = document.getElementById('character-page-info');
   if (info) {
     const from = total === 0 ? 0 : start + 1;
     const to = Math.min(start + PAGE_SIZE, total);
@@ -136,21 +236,31 @@ function wireFilters(){
   });
 }
 
-function wireActions(){
-  document.getElementById('btn-add-character')?.addEventListener('click', () => {
-    window.location.href = '../pages/admin/data-management.html';
-  });
-}
-
-function init(){
+async function init(){
   renderPublicSidebar('character-birthday');
   renderPublicTopbar({ searchPlaceholder: 'Search anime, characters, or seiyuu...' });
   renderPublicFooter();
   initShell();
+  const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
+  if (initialQuery) {
+    state.q = initialQuery;
+    const searchInput = document.getElementById('char-search');
+    if (searchInput) searchInput.value = initialQuery;
+  }
   populateDateOptions();
-  renderHighlight();
   wireFilters();
-  wireActions();
+  loadState.loading = true;
+  renderHighlight();
+  renderGrid();
+  try {
+    await loadCharacters();
+  } catch (_) {
+    loadState.error = true;
+    CHARACTERS = [];
+  } finally {
+    loadState.loading = false;
+  }
+  renderHighlight();
   renderGrid();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

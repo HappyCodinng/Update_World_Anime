@@ -30,10 +30,13 @@
               <p class="page-desc">Configure poster layouts and visual presets for birthday content.</p>
             </div>
             <div class="page-header-actions">
+              <button class="btn btn-ghost" id="btn-delete-template" type="button">Delete</button>
               <button class="btn btn-ghost" id="btn-set-default" type="button">Set Default</button>
               <button class="btn btn-primary" id="btn-save-template" type="button">Save Template</button>
             </div>
           </div>
+
+          <p class="poster-status" id="poster-status" role="status" aria-live="polite" hidden></p>
 
           <!-- 3. Category Tabs -->
           <div class="table-toolbar" style="padding:0; border:none; background:transparent; margin-bottom: 4px;">
@@ -43,9 +46,24 @@
             </div>
             <div class="table-toolbar-right">
               <span class="label-md text-muted">Active template:</span>
-              <span class="badge badge-primary" id="active-template-label">Emerald Portrait</span>
+              <span class="badge badge-primary" id="active-template-label">No template</span>
             </div>
           </div>
+
+          <article class="card saved-templates-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Template Tersimpan</h2>
+                <p class="card-subtitle" id="saved-templates-subtitle">Poster tersimpan untuk kategori aktif.</p>
+              </div>
+              <span class="badge badge-primary" id="saved-templates-count">0 template</span>
+            </div>
+            <div class="card-pad">
+              <div class="saved-templates-list" id="saved-templates-list">
+                <p class="text-muted">Memuat template…</p>
+              </div>
+            </div>
+          </article>
 
           <!-- 4. Main Content -->
           <section class="poster-layout" aria-label="Poster template editor">
@@ -58,77 +76,197 @@
               </div>
               <div class="card-pad">
                 <form class="poster-controls" id="poster-form">
-                  <div class="control-row">
-                    <div class="form-group">
-                      <label class="form-label" for="poster-dimensions">Poster Dimensions</label>
-                      <select class="form-select" id="poster-dimensions">
-                        <option value="1080 x 1350">1080 x 1350 (Portrait)</option>
-                        <option value="1080 x 1080">1080 x 1080 (Square)</option>
-                        <option value="1920 x 1080">1920 x 1080 (Landscape)</option>
-                      </select>
+                  <div class="form-group full">
+                    <p class="form-label">Background</p>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-bg-blur">Blur</label>
+                        <input class="form-input" id="design-bg-blur" type="range" min="0" max="40" step="1" data-design="background.blur">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-bg-brightness">Brightness</label>
+                        <input class="form-input" id="design-bg-brightness" type="range" min="0.3" max="1.2" step="0.05" data-design="background.brightness">
+                      </div>
                     </div>
-                    <div class="form-group">
-                      <label class="form-label" for="poster-shape">Portrait Shape</label>
-                      <select class="form-select" id="poster-shape">
-                        <option value="Portrait 4:5">Portrait 4:5</option>
-                        <option value="Square">Square</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="control-row">
-                    <div class="form-group">
-                      <label class="form-label" for="poster-position">Portrait Position</label>
-                      <select class="form-select" id="poster-position">
-                        <option value="Center">Center</option>
-                        <option value="Left">Left</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="poster-accent">Text Color Accent</label>
-                      <select class="form-select" id="poster-accent">
-                        <option value="Emerald Light">Emerald Light</option>
-                        <option value="Gold">Gold</option>
-                        <option value="White">White</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="control-row">
-                    <div class="form-group">
-                      <label class="form-label" for="poster-typography">Typography Style</label>
-                      <select class="form-select" id="poster-typography">
-                        <option value="Poppins Bold">Poppins Bold</option>
-                        <option value="Poppins SemiBold">Poppins SemiBold</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label" for="poster-decor">Decorative Elements</label>
-                      <select class="form-select" id="poster-decor">
-                        <option value="Soft Glow">Soft Glow</option>
-                        <option value="Minimal Lines">Minimal Lines</option>
-                        <option value="None">None</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <p class="form-label">Assets</p>
                     <div class="control-assets">
                       <button type="button" class="asset-btn" id="asset-background">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                         <span>Background</span>
                       </button>
-                      <button type="button" class="asset-btn" id="asset-decor">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 8.8l6.5-.9L12 2Z"/></svg>
-                        <span>Decorations</span>
-                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-group full">
+                    <p class="form-label">Logo</p>
+                    <div class="control-assets">
                       <button type="button" class="asset-btn" id="asset-logo">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>
-                        <span>Brand Logo</span>
+                        <span>Logo UWA</span>
+                      </button>
+                      <button type="button" class="asset-btn" id="asset-tiktok">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+                        <span>Logo TikTok</span>
                       </button>
                     </div>
-                    <p class="form-hint" id="asset-hint">Gunakan tombol di atas untuk memilih preset aset (simulasi). Upload file nyata akan ditambahkan saat backend tersedia.</p>
+                    <input type="file" id="poster-background-file" accept="image/jpeg,image/png,image/webp" hidden>
+                    <input type="file" id="poster-logo-file" accept="image/jpeg,image/png,image/webp" hidden>
+                    <input type="file" id="poster-tiktok-file" accept="image/jpeg,image/png,image/webp" hidden>
+                    <p class="form-hint" id="asset-hint">Klik Background, Logo UWA, atau Logo TikTok untuk mengunggah gambar ke Cloudflare R2.</p>
+                  </div>
+
+                  <div class="form-group full">
+                    <p class="form-label">Foto</p>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-photo-fit">Tampilan Foto</label>
+                        <select class="form-select" id="design-photo-fit" data-design="photo.fit">
+                          <option value="cover">Penuh (Cover)</option><option value="contain">Utuh (Contain)</option>
+                        </select>
+                      </div>
+                      <div class="form-group ctl-character-only">
+                        <label class="form-label" for="design-photo-border-color">Warna Bingkai</label>
+                        <input class="form-input" id="design-photo-border-color" type="color" data-design="photo.borderColor">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group full">
+                    <p class="form-label">Nama Karakter / Seiyuu</p>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-name-size">Ukuran Nama</label>
+                        <input class="form-input" id="design-name-size" type="number" min="10" max="96" step="1" data-design="nameText.fontSize">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-name-color">Warna Nama</label>
+                        <input class="form-input" id="design-name-color" type="color" data-design="nameText.color">
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Posisi Nama (1px)</label>
+                      <div class="nudge-pad" role="group" aria-label="Geser posisi nama per piksel">
+                        <button type="button" class="nudge-btn" data-nudge data-section="nameText" data-dx="-1" data-dy="0" aria-label="Geser nama ke kiri 1 piksel">◀</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="nameText" data-dx="0" data-dy="-1" aria-label="Geser nama ke atas 1 piksel">▲</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="nameText" data-dx="0" data-dy="1" aria-label="Geser nama ke bawah 1 piksel">▼</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="nameText" data-dx="1" data-dy="0" aria-label="Geser nama ke kanan 1 piksel">▶</button>
+                        <span class="nudge-pos" data-pos-display="nameText">540, 1092</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group full ctl-character-only">
+                    <p class="form-label">Seiyuu (CV)</p>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-cv-label">Label CV</label>
+                        <input class="form-input" id="design-cv-label" type="text" data-design="cvText.label">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-cv-size">Ukuran CV</label>
+                        <input class="form-input" id="design-cv-size" type="number" min="10" max="60" step="1" data-design="cvText.fontSize">
+                      </div>
+                    </div>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-cv-color">Warna CV</label>
+                        <input class="form-input" id="design-cv-color" type="color" data-design="cvText.color">
+                      </div>
+                      <div class="form-group"></div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Posisi CV (1px)</label>
+                      <div class="nudge-pad" role="group" aria-label="Geser posisi CV per piksel">
+                        <button type="button" class="nudge-btn" data-nudge data-section="cvText" data-dx="-1" data-dy="0" aria-label="Geser CV ke kiri 1 piksel">◀</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="cvText" data-dx="0" data-dy="-1" aria-label="Geser CV ke atas 1 piksel">▲</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="cvText" data-dx="0" data-dy="1" aria-label="Geser CV ke bawah 1 piksel">▼</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="cvText" data-dx="1" data-dy="0" aria-label="Geser CV ke kanan 1 piksel">▶</button>
+                        <span class="nudge-pos" data-pos-display="cvText">540, 1196</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group full ctl-seiyuu-only" hidden>
+                    <p class="form-label">Notable Roles</p>
+                    <div class="form-group">
+                      <label class="form-label" for="preview-roles-count">Jumlah Roles pada Preview</label>
+                      <select class="form-select" id="preview-roles-count">
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="6" selected>6</option>
+                        <option value="8">8</option>
+                        <option value="12">12</option>
+                        <option value="16">16</option>
+                      </select>
+                      <p class="form-hint">Atur jumlah notable roles untuk melihat keseimbangan layout Seiyuu (0–16). Jumlah roles asli mengikuti data seiyuu saat Generate.</p>
+                    </div>
+                  </div>
+
+                  <div class="form-group full ctl-character-only">
+                    <p class="form-label">Nama Anime</p>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-anime-label">Label Anime</label>
+                        <input class="form-input" id="design-anime-label" type="text" data-design="animeText.label">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-anime-size">Ukuran Anime</label>
+                        <input class="form-input" id="design-anime-size" type="number" min="10" max="50" step="1" data-design="animeText.fontSize">
+                      </div>
+                    </div>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-anime-color">Warna Anime</label>
+                        <input class="form-input" id="design-anime-color" type="color" data-design="animeText.color">
+                      </div>
+                      <div class="form-group"></div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Posisi Anime (1px)</label>
+                      <div class="nudge-pad" role="group" aria-label="Geser posisi anime per piksel">
+                        <button type="button" class="nudge-btn" data-nudge data-section="animeText" data-dx="-1" data-dy="0" aria-label="Geser anime ke kiri 1 piksel">◀</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="animeText" data-dx="0" data-dy="-1" aria-label="Geser anime ke atas 1 piksel">▲</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="animeText" data-dx="0" data-dy="1" aria-label="Geser anime ke bawah 1 piksel">▼</button>
+                        <button type="button" class="nudge-btn" data-nudge data-section="animeText" data-dx="1" data-dy="0" aria-label="Geser anime ke kanan 1 piksel">▶</button>
+                        <span class="nudge-pos" data-pos-display="animeText">62, 1262</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group full ctl-character-only">
+                    <p class="form-label">Section 2</p>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-section-from">Warna Gradasi Atas</label>
+                        <input class="form-input" id="design-section-from" type="color" data-design="section2.bgFrom">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-section-to">Warna Gradasi Bawah</label>
+                        <input class="form-input" id="design-section-to" type="color" data-design="section2.bgTo">
+                      </div>
+                    </div>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-divider-color">Warna Garis Pemisah</label>
+                        <input class="form-input" id="design-divider-color" type="color" data-design="section2.dividerColor">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-divider-width">Ketebalan Garis</label>
+                        <input class="form-input" id="design-divider-width" type="number" min="0" max="10" step="1" data-design="section2.dividerWidth">
+                      </div>
+                    </div>
+                    <div class="control-row">
+                      <div class="form-group">
+                        <label class="form-label" for="design-section-opacity">Opacity Background</label>
+                        <input class="form-input" id="design-section-opacity" type="range" min="0" max="1" step="0.05" data-design="section2.opacity">
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="design-section-gradient-distance">Jarak Gradasi (%)</label>
+                        <input class="form-input" id="design-section-gradient-distance" type="number" min="10" max="100" step="1" data-design="section2.gradientDistance">
+                      </div>
+                    </div>
                   </div>
 
                   <p class="form-feedback" id="poster-feedback" role="status" aria-live="polite"></p>
@@ -145,26 +283,7 @@
                 <span class="poster-size-label" id="poster-size-label">1080 x 1350</span>
               </div>
               <div class="poster-preview-wrap">
-                <div class="poster-canvas" id="poster-canvas" data-accent="emerald" data-pos="center" data-style="glow" data-bg="gradient">
-                  <div class="poster-bg-glow"></div>
-                  <div class="poster-inner">
-                    <p class="poster-brand">UPDATE WORLD ANIME</p>
-                    <div class="poster-photo-ring">
-                      <img class="poster-photo" id="poster-preview-photo" src="../../assets/images/characters/placeholder-person.svg" alt="Character portrait">
-                    </div>
-                    <p class="poster-badge" id="poster-badge">HAPPY BIRTHDAY</p>
-                    <h3 class="poster-name" id="poster-preview-name">Megumi Fushiguro</h3>
-                    <p class="poster-anime" id="poster-preview-anime">Jujutsu Kaisen</p>
-                    <p class="poster-date" id="poster-preview-date">December 22</p>
-                    <div class="poster-footer">
-                      <div class="poster-footer-brand">
-                        <img src="../../assets/images/logo.svg" alt="Logo">
-                        <span>Update World Anime</span>
-                      </div>
-                      <span class="poster-url">updateworldanime.com</span>
-                    </div>
-                  </div>
-                </div>
+                <canvas class="poster-preview-canvas" id="poster-canvas" width="1080" height="1350" data-bg="gradient" aria-label="Live poster preview"></canvas>
               </div>
             </article>
           </section>

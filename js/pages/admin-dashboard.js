@@ -1,56 +1,208 @@
 ﻿import { renderAdminSidebar } from '../components/sidebar-admin.js';
 import { renderAdminTopbar } from '../components/topbar-admin.js';
 import { initShell } from '../app.js';
-import { requireAdminAuth } from '../utils/auth.js';
-import { getStore, getActivity, timeAgo } from '../data/store.js';
-import { ANIME } from '../data/anime.js';
-import { CHARACTERS } from '../data/characters.js';
-import { RECOMMENDATIONS } from '../data/recommendations.js';
+import { requireAdminAuth, API_BASE } from '../utils/auth.js';
+import { uploadImage, deleteImage, validateImageFileClient } from '../utils/upload.js';
+import { fetchBranding, applyBranding, resetBrandingCache } from '../utils/branding.js';
+import { timeAgo } from '../data/store.js';
 
 const PAGE_SIZE = 5;
-const state = { tab: 'anime', q: '', page: 1 };
+const state = {
+  tab: 'anime', q: '', page: 1,
+  animeList: [], characterList: [], recommendationList: [], activityList: [],
+  stats: { anime: null, characters: null, seiyuu: null, recommendations: null },
+  errors: {}
+};
 
 function esc(s=''){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
 function assetPath(p=''){ p=String(p||''); if(p.startsWith('../assets/')) return '../../' + p.slice('../'.length); if(p.startsWith('./assets/')) return '../../' + p.slice('./'.length); return p; }
 
-function getAnime(){ return getStore('anime', ANIME); }
-function getCharacters(){ return getStore('characters', CHARACTERS); }
-function getRecommendations(){ return getStore('recommendations', RECOMMENDATIONS); }
-function getMessages(){ return getStore('contact_messages', []); }
+async function dashboardFetch(path) {
+  let res;
+  try {
+    res = await fetch(API_BASE + path, { credentials: 'include' });
+  } catch (_) {
+    const err = new Error('Tidak dapat terhubung ke server.');
+    err.code = 'NETWORK_ERROR';
+    throw err;
+  }
+  let json = null;
+  try { json = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const err = new Error((json && json.message) || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return json;
+}
 
-function seedActivityIfNeeded(){
-  const existing = getActivity();
-  if (existing.length) return existing;
-  const defaults = [
-    { text: 'Anime record "Sousou no Frieren S2" was updated.', at: new Date(Date.now() - 15*60000).toISOString() },
-    { text: 'New character "Megumi Fushiguro" was added.', at: new Date(Date.now() - 2*3600000).toISOString() },
-    { text: 'Weekly recommendation list was refreshed.', at: new Date(Date.now() - 5*3600000).toISOString() },
-    { text: 'Caption template "Warm Birthday Wish" was saved.', at: new Date(Date.now() - 24*3600000).toISOString() },
-  ];
-  localStorage.setItem('uwa_activity', JSON.stringify(defaults.map((d,i)=>({id:'seed_'+i, ...d}))));
-  return getActivity();
+function sortRecent(rows) {
+  return [...rows].sort((a, b) => {
+    const byDate = new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    if (byDate !== 0) return byDate;
+    return Number(b.id || 0) - Number(a.id || 0);
+  });
+}
+
+function adaptAnime(row) {
+  const scheduleParts = [row.airing_day, row.airing_time].filter(Boolean);
+  return {
+    id: row.id,
+    title: row.title || '',
+    genres: (row.genres || []).map(g => (typeof g === 'string' ? g : g.name)),
+    status: row.status || '',
+    schedule: scheduleParts.join(', '),
+    poster: row.poster_url || '',
+    created_at: row.created_at
+  };
+}
+
+const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function adaptCharacter(row) {
+  const hasBirthday = row.birthday_day != null && row.birthday_month != null;
+  return {
+    id: row.id,
+    name: row.name || '',
+    anime: (row.anime || []).map(a => a.title).join(', '),
+    seiyuu: row.seiyuu?.name || '',
+    birthdayLabel: hasBirthday ? `${String(row.birthday_day).padStart(2, '0')} ${MONTHS_ID[row.birthday_month - 1] || ''}`.trim() : '',
+    popularity: row.popularity_level || '',
+    created_at: row.created_at
+  };
+}
+
+function adaptRecommendation(row) {
+  const anime = row.anime || {};
+  const source = state.animeList.find(a => String(a.id) === String(row.anime_id));
+  return {
+    id: row.id,
+    title: anime.title || source?.title || '',
+    genres: source?.genres || [],
+    year: anime.release_year ?? source?.year ?? '',
+    rating: anime.rating != null ? Number(anime.rating) : '',
+    created_at: row.created_at
+  };
+}
+
+function setLoadingState() {
+  for (const id of ['stat-total-anime', 'stat-total-characters', 'stat-total-seiyuu', 'stat-total-recommendations']) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '…';
+  }
+  const list = document.getElementById('activity-list');
+  if (list) list.innerHTML = '<li class="empty-state">Loading…</li>';
+  const body = document.getElementById('dash-table-body');
+  if (body) body.innerHTML = '<tr><td colspan="5" class="empty-state">Loading…</td></tr>';
+}
+
+function renderDashboardError() {
+  const el = document.getElementById('dash-error');
+  if (!el) return;
+  const failed = Object.values(state.errors).filter(Boolean);
+  if (failed.length) {
+    el.textContent = `Gagal memuat: ${failed.join(', ')}. Periksa koneksi backend lalu refresh halaman.`;
+    el.style.display = 'block';
+  } else {
+    el.textContent = '';
+    el.style.display = 'none';
+  }
+}
+
+async function loadDashboardData() {
+  state.errors = {};
+  setLoadingState();
+  renderDashboardError();
+
+  const [animeRes, charRes, seiyuuRes, recRes, actRes] = await Promise.allSettled([
+    dashboardFetch('/api/anime?all=1'),
+    dashboardFetch('/api/characters?limit=200'),
+    dashboardFetch('/api/seiyuu?limit=1'),
+    dashboardFetch('/api/recommendations?all=1&limit=200'),
+    dashboardFetch('/api/activity-logs?limit=5')
+  ]);
+
+  if (animeRes.status === 'fulfilled') {
+    const rows = Array.isArray(animeRes.value.data) ? animeRes.value.data : [];
+    state.animeList = sortRecent(rows.map(adaptAnime));
+    state.stats.anime = rows.length;
+  } else {
+    state.errors.anime = 'data anime';
+    state.stats.anime = null;
+    state.animeList = [];
+    if (animeRes.reason && animeRes.reason.status === 401) { window.location.replace(`${document.body.dataset.base || '.'}/pages/admin/login.html`); return; }
+  }
+
+  if (charRes.status === 'fulfilled') {
+    const rows = Array.isArray(charRes.value.data) ? charRes.value.data : [];
+    state.characterList = sortRecent(rows.map(adaptCharacter));
+    state.stats.characters = typeof charRes.value.total === 'number' ? charRes.value.total : rows.length;
+  } else {
+    state.errors.characters = 'data karakter';
+    state.stats.characters = null;
+    state.characterList = [];
+    if (charRes.reason && charRes.reason.status === 401) { window.location.replace(`${document.body.dataset.base || '.'}/pages/admin/login.html`); return; }
+  }
+
+  if (seiyuuRes.status === 'fulfilled') {
+    state.stats.seiyuu = typeof seiyuuRes.value.total === 'number' ? seiyuuRes.value.total : (seiyuuRes.value.data || []).length;
+  } else {
+    state.errors.seiyuu = 'jumlah seiyuu';
+    state.stats.seiyuu = null;
+  }
+
+  if (recRes.status === 'fulfilled') {
+    const rows = Array.isArray(recRes.value.data) ? recRes.value.data : [];
+    state.recommendationList = sortRecent(rows.map(adaptRecommendation));
+    state.stats.recommendations = typeof recRes.value.total === 'number' ? recRes.value.total : rows.length;
+  } else {
+    state.errors.recommendations = 'data rekomendasi';
+    state.stats.recommendations = null;
+    state.recommendationList = [];
+    if (recRes.reason && recRes.reason.status === 401) { window.location.replace(`${document.body.dataset.base || '.'}/pages/admin/login.html`); return; }
+  }
+
+  if (actRes.status === 'fulfilled') {
+    state.activityList = Array.isArray(actRes.value.data) ? actRes.value.data : [];
+  } else {
+    state.errors.activity = 'aktivitas terbaru';
+    state.activityList = [];
+  }
+
+  renderDashboardError();
+  renderStats();
+  renderActivity();
+  renderTable();
 }
 
 function renderStats(){
-  document.getElementById('stat-total-anime').textContent = String(getAnime().length);
-  document.getElementById('stat-total-characters').textContent = String(getCharacters().length);
-  document.getElementById('stat-total-recs').textContent = String(getRecommendations().length);
-  document.getElementById('stat-total-messages').textContent = String(getMessages().length);
+  const setStat = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value == null ? '—' : String(value);
+  };
+  setStat('stat-total-anime', state.stats.anime);
+  setStat('stat-total-characters', state.stats.characters);
+  setStat('stat-total-seiyuu', state.stats.seiyuu);
+  setStat('stat-total-recommendations', state.stats.recommendations);
 }
 
 function renderActivity(){
   const list = document.getElementById('activity-list');
   if (!list) return;
-  const items = seedActivityIfNeeded().slice(0,5);
+  if (state.errors.activity) {
+    list.innerHTML = '<li class="empty-state">Gagal memuat aktivitas terbaru.</li>';
+    return;
+  }
+  const items = state.activityList.slice(0, 5);
   list.innerHTML = items.map(item => `
     <li class="activity-item">
       <span class="activity-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       </span>
       <div class="activity-main">
-        <p class="activity-text">${esc(item.text)}</p>
+        <p class="activity-text">${esc(item.description || item.action || '')}</p>
       </div>
-      <span class="activity-time">${esc(timeAgo(item.at))}</span>
+      <span class="activity-time">${esc(timeAgo(item.created_at))}</span>
     </li>
   `).join('') || '<li class="empty-state">No recent activity yet.</li>';
 }
@@ -58,23 +210,24 @@ function renderActivity(){
 function getTableConfig(){
   const q = state.q.toLowerCase().trim();
   if (state.tab === 'characters') {
-    const rows = getCharacters().filter(c => !q || c.name.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q));
+    const rows = state.characterList.filter(c => !q || c.name.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q) || (c.seiyuu || '').toLowerCase().includes(q));
     return {
-      columns: ['Name', 'Anime', 'Birthday', 'Popularity'],
+      columns: ['Name', 'Anime', 'Seiyuu', 'Birthday', 'Popularity'],
       rows,
       render: (c) => `
         <tr>
           <td class="cell-title">${esc(c.name)}</td>
           <td class="cell-muted">${esc(c.anime)}</td>
+          <td class="cell-muted">${esc(c.seiyuu || '-')}</td>
           <td>${esc(c.birthdayLabel || c.birthday || '-')}</td>
           <td>${esc(c.popularity || '-')}</td>
         </tr>`
     };
   }
   if (state.tab === 'recommendations') {
-    const rows = getRecommendations().filter(r => !q || r.title.toLowerCase().includes(q) || (r.genres||[]).join(' ').toLowerCase().includes(q));
+    const rows = state.recommendationList.filter(r => !q || r.title.toLowerCase().includes(q) || (r.genres||[]).join(' ').toLowerCase().includes(q));
     return {
-      columns: ['Title', 'Genre', 'Year', 'Rating'],
+      columns: ['Title', 'Genre', 'Tahun Rilis', 'Rating'],
       rows,
       render: (r) => `
         <tr>
@@ -86,7 +239,7 @@ function getTableConfig(){
     };
   }
   // anime
-  const rows = getAnime().filter(a => !q || a.title.toLowerCase().includes(q) || (a.genres||[]).join(' ').toLowerCase().includes(q) || (a.status||'').toLowerCase().includes(q));
+  const rows = state.animeList.filter(a => !q || a.title.toLowerCase().includes(q) || (a.genres||[]).join(' ').toLowerCase().includes(q) || (a.status||'').toLowerCase().includes(q));
   return {
     columns: ['Poster', 'Title', 'Genre', 'Status', 'Schedule'],
     rows,
@@ -109,6 +262,12 @@ function renderTable(){
   if (!head || !body) return;
   const cfg = getTableConfig();
   head.innerHTML = `<tr>${cfg.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+  if (state.errors[state.tab]) {
+    body.innerHTML = `<tr><td colspan="${cfg.columns.length}" class="empty-state">Gagal memuat data. Periksa koneksi backend lalu refresh halaman.</td></tr>`;
+    if (info) info.textContent = 'Gagal memuat data';
+    if (pager) pager.innerHTML = '';
+    return;
+  }
   const total = cfg.rows.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (state.page > totalPages) state.page = totalPages;
@@ -148,6 +307,81 @@ function wireTable(){
   search?.addEventListener('input', (e)=>{ state.q = e.target.value; state.page = 1; renderTable(); });
 }
 
+function setBrandingFeedback(msg, type = '') {
+  const el = document.getElementById('branding-feedback');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `form-feedback branding-feedback ${type}`.trim();
+}
+
+function defaultLogoSrc() {
+  const base = document.body.dataset.base || '../..';
+  return `${base}/assets/images/logo.svg`;
+}
+
+async function loadBrandingPreviews() {
+  const branding = await fetchBranding().catch(() => ({}));
+  const logoImg = document.getElementById('branding-logo-preview');
+  const faviconImg = document.getElementById('branding-favicon-preview');
+  if (logoImg) logoImg.src = branding.logo_url || defaultLogoSrc();
+  if (faviconImg) faviconImg.src = branding.favicon_url || branding.logo_url || defaultLogoSrc();
+}
+
+async function saveBrandingField(kind, url) {
+  const body = kind === 'logo' ? { logo_url: url } : { favicon_url: url };
+  const res = await fetch(API_BASE + '/api/settings/branding', {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  let json = null;
+  try { json = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const err = new Error((json && json.message) || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return json;
+}
+
+function wireBranding() {
+  const wireKind = (btnId, inputId, kind, label) => {
+    const btn = document.getElementById(btnId);
+    const input = document.getElementById(inputId);
+    if (!btn || !input) return;
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const invalid = validateImageFileClient(file);
+      if (invalid) { setBrandingFeedback(invalid, 'is-error'); return; }
+      setBrandingFeedback(`Mengunggah ${label.toLowerCase()}…`);
+      let uploaded = null;
+      try {
+        uploaded = await uploadImage(file, 'brand-logo');
+        await saveBrandingField(kind, uploaded.url);
+      } catch (err) {
+        // Compensate: remove the just-uploaded object when saving fails.
+        if (uploaded && uploaded.key) {
+          try { await deleteImage(uploaded.key); } catch (_) {}
+        }
+        if (err && err.status === 401) { window.location.replace(`${document.body.dataset.base || '.'}/pages/admin/login.html`); return; }
+        setBrandingFeedback((err && err.message) || `Gagal mengubah ${label.toLowerCase()}.`, 'is-error');
+        return;
+      }
+      resetBrandingCache();
+      await applyBranding().catch(() => {});
+      await loadBrandingPreviews();
+      setBrandingFeedback(`${label} berhasil diubah.`, 'is-success');
+    });
+  };
+  wireKind('qa-change-logo', 'qa-logo-file', 'logo', 'Logo Website');
+  wireKind('qa-change-favicon', 'qa-favicon-file', 'favicon', 'Favicon');
+  loadBrandingPreviews();
+}
+
 function wireNewEntry(){
   document.getElementById('btn-new-entry')?.addEventListener('click', () => {
     window.location.href = './data-management.html';
@@ -183,8 +417,8 @@ function renderAdminFooter(){
     </footer>`;
 }
 
-function init(){
-  const session = requireAdminAuth();
+async function init(){
+  const session = await requireAdminAuth();
   if (!session) return;
   renderAdminSidebar('admin-dashboard');
   renderAdminTopbar({ showSearch: true, searchPlaceholder: 'Search admin records...' });
@@ -194,7 +428,8 @@ function init(){
   renderActivity();
   wireTable();
   wireNewEntry();
-  renderTable();
+  wireBranding();
+  await loadDashboardData();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

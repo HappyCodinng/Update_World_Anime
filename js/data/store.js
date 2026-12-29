@@ -4,6 +4,35 @@
 
 const PREFIX = 'uwa_';
 
+// One-time purge of legacy dummy/example data seeded by earlier builds.
+// Only UWA app-data keys are removed (never the whole localStorage, theme,
+// or auth state); the flag prevents re-purging data added afterwards.
+const LEGACY_DUMMY_KEYS = [
+  'anime',
+  'characters',
+  'seiyuu',
+  'recommendations',
+  'poster_templates_character',
+  'poster_templates_seiyuu',
+  'caption_templates_character',
+  'caption_templates_seiyuu',
+  'activity',
+  'contact_messages'
+];
+const DUMMY_PURGE_FLAG = 'uwa_dummy_purge_v1';
+
+function purgeLegacyDummyData() {
+  try {
+    if (localStorage.getItem(DUMMY_PURGE_FLAG)) return;
+    for (const key of LEGACY_DUMMY_KEYS) {
+      localStorage.removeItem(PREFIX + key);
+    }
+    localStorage.setItem(DUMMY_PURGE_FLAG, '1');
+  } catch (_) {}
+}
+
+purgeLegacyDummyData();
+
 function read(key, fallback) {
   try {
     const raw = localStorage.getItem(PREFIX + key);

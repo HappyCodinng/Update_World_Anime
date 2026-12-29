@@ -2,12 +2,63 @@
 import { renderPublicTopbar } from '../components/topbar-public.js';
 import { renderPublicFooter } from '../components/footer-public.js';
 import { initShell } from '../app.js';
-import { ANIME } from '../data/anime.js';
+import { API_BASE } from '../utils/auth.js';
 
 const PAGE_SIZE = 8;
+let ANIME = [];
+let loadState = { loading: false, error: false };
 let state = { q:'', genre:'all', type:'all', status:'all', sort:'title-asc', page:1 };
 
 function esc(s=''){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+
+function normalizePoster(p) {
+  p = String(p || '');
+  if (p.startsWith('../../assets/')) return '../' + p.slice('../../'.length);
+  return p || '../assets/images/posters/placeholder-poster.svg';
+}
+
+function adaptAnime(row) {
+  return {
+    id: row.id,
+    title: row.title || '',
+    studio: row.studio || '',
+    genres: (row.genres || []).map(g => (typeof g === 'string' ? g : g.name)),
+    type: row.type || '',
+    season: row.season || '',
+    year: row.release_year ?? '',
+    status: row.status === 'Airing' ? 'Ongoing' : (row.status || ''),
+    rating: row.rating != null ? Number(row.rating) : '',
+    episodeCurrent: row.episode_current ?? null,
+    poster: normalizePoster(row.poster_url),
+    synopsis: row.synopsis || ''
+  };
+}
+
+async function loadAnimeList() {
+  const res = await fetch(`${API_BASE}/api/anime?limit=200`, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const rows = Array.isArray(json.data) ? json.data : [];
+  ANIME = rows.map(adaptAnime);
+}
+
+async function loadGenreOptions() {
+  const res = await fetch(`${API_BASE}/api/genres`, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const rows = Array.isArray(json.data) ? json.data : [];
+  const select = document.getElementById('db-genre');
+  if (!select) return;
+  const wanted = state.genre;
+  const names = rows.map(g => g.name).filter(Boolean);
+  select.innerHTML = `<option value="all">All Genres</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if (wanted === 'all' || names.includes(wanted)) {
+    select.value = wanted;
+  } else {
+    select.value = 'all';
+    state.genre = 'all';
+  }
+}
 
 function getFiltered(){
   const q = state.q.toLowerCase().trim();
@@ -34,6 +85,25 @@ function renderGrid(){
   const grid = document.getElementById('db-grid');
   const empty = document.getElementById('db-empty');
   if (!grid) return;
+  const pageInfo = document.getElementById('db-page-info');
+  if (loadState.loading) {
+    grid.innerHTML = '<p class="empty-state">Loading…</p>';
+    if (empty) empty.style.display = 'none';
+    if (pageInfo) pageInfo.textContent = 'Loading…';
+    renderPagination(1);
+    return;
+  }
+  if (loadState.error) {
+    grid.innerHTML = '';
+    if (empty) {
+      empty.textContent = 'Gagal memuat data anime. Periksa koneksi backend lalu refresh halaman.';
+      empty.style.display = 'block';
+    }
+    if (pageInfo) pageInfo.textContent = 'Gagal memuat data';
+    renderPagination(1);
+    return;
+  }
+  if (empty) empty.textContent = 'No anime match the current filters.';
   const items = getFiltered();
   const total = items.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -76,7 +146,7 @@ function renderGrid(){
   renderPagination(totalPages);
 
   grid.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => {
-    const item = ANIME.find(x => x.id === btn.getAttribute('data-detail'));
+    const item = ANIME.find(x => String(x.id) === String(btn.getAttribute('data-detail')));
     if (item) openDetail(item);
   }));
 }
@@ -150,12 +220,29 @@ function wireFilters(){
   sort?.addEventListener('change', e=>{ state.sort=e.target.value; apply(); });
 }
 
-function init(){
+async function init(){
   renderPublicSidebar('database');
   renderPublicTopbar({ searchPlaceholder: 'Search anime, characters, or seiyuu...' });
   renderPublicFooter();
   initShell();
+  const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
+  if (initialQuery) {
+    state.q = initialQuery;
+    const searchInput = document.getElementById('db-search');
+    if (searchInput) searchInput.value = initialQuery;
+  }
   wireFilters();
+  loadState.loading = true;
   renderGrid();
+  const [animeResult] = await Promise.allSettled([loadAnimeList(), loadGenreOptions()]);
+  loadState.loading = false;
+  loadState.error = animeResult.status === 'rejected';
+  if (loadState.error) ANIME = [];
+  renderGrid();
+  const targetId = new URLSearchParams(window.location.search).get('anime');
+  if (targetId) {
+    const target = ANIME.find(x => String(x.id) === String(targetId));
+    if (target) openDetail(target);
+  }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

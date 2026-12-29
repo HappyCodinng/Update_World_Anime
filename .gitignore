@@ -1,0 +1,21 @@
+# Backend tidak diunggah ke Cloudflare Pages
+backend/
+
+# Konfigurasi editor
+.vscode/
+
+# Dependencies
+node_modules/
+
+# Environment dan credentials
+.env
+.env.*
+!.env.example
+
+# Backup dan log
+backups/
+*.log
+
+# Sistem operasi
+.DS_Store
+Thumbs.db

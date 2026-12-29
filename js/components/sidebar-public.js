@@ -38,12 +38,6 @@ export function renderPublicSidebar(activeKey = '') {
         ${nav}
       </nav>
       <div class="sidebar-spacer"></div>
-      <div class="sidebar-bottom">
-        <a class="nav-item" href="${base}/pages/admin/login.html">
-          <span class="nav-icon" aria-hidden="true">${icons.login}</span>
-          <span class="nav-label">Admin Login</span>
-        </a>
-      </div>
     </aside>
     <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
   `;

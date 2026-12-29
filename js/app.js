@@ -1,8 +1,11 @@
 ﻿/* Global app bootstrap: mobile sidebar toggle + theme indicator behavior */
+import { applyBranding } from './utils/branding.js';
 
 export function initShell() {
   setupMobileSidebar();
   setupThemeToggle();
+  // Apply the admin-configured website logo/favicon when set.
+  applyBranding().catch(() => {});
 }
 
 function setupMobileSidebar() {

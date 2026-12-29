@@ -3,16 +3,9 @@ import { renderPublicTopbar } from '../components/topbar-public.js';
 import { renderPublicFooter } from '../components/footer-public.js';
 import { initShell } from '../app.js';
 
-const STORAGE_KEY = 'uwa_contact_messages';
-
-function getMessages(){
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
-}
-function saveMessage(msg){
-  const list = getMessages();
-  list.unshift(msg);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-}
+// WhatsApp Click-to-Chat destination (international format, no '+', spaces,
+// or dashes). Change this single value if the number ever needs replacing.
+const WHATSAPP_NUMBER = '6289654235708';
 function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 function setFeedback(text, type=''){
   const el = document.getElementById('contact-feedback');
@@ -44,11 +37,28 @@ function initForm(){
       return;
     }
 
-    // Simulasi pengiriman: disimpan ke localStorage agar fitur benar-benar berfungsi.
-    // Pengiriman email/server-side akan dibuat saat backend tersedia.
-    saveMessage({ id: 'msg_' + Date.now(), name, email, subject, message, createdAt: new Date().toISOString(), isRead: false });
+    const whatsappMessage = [
+      'Halo Min!',
+      '',
+      'Saya ingin menghubungi Anda melalui website.',
+      '',
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Subject: ${subject}`,
+      '',
+      'Message:',
+      message,
+      '',
+      'Terima kasih.'
+    ].join('\n');
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
+    const opened = window.open(whatsappUrl, '_blank', 'noopener');
+    if (!opened) {
+      setFeedback('Popup WhatsApp diblokir browser. Izinkan popup lalu coba lagi.', 'is-error');
+      return;
+    }
     form.reset();
-    setFeedback('Pesan berhasil dikirim (disimpan secara lokal). Terima kasih! Untuk pengiriman email sungguhan, fitur ini akan dihubungkan ke backend.', 'is-success');
+    setFeedback('Membuka WhatsApp… Tekan tombol Send di WhatsApp untuk mengirim pesan.', 'is-success');
   });
 }
 

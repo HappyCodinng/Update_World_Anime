@@ -1,7 +1,1 @@
-﻿export const RECOMMENDATIONS = [
-  { id: 'r1', title: 'Frieren: Beyond Journey\'s End', genres: ['Fantasy','Adventure'], year: 2023, rating: 9.2, period: 'Winter 2026 Pick', category: 'Featured Pick', featured: true, poster: '../assets/images/posters/placeholder-poster.svg', description: 'A quiet, powerful journey about time, memory, and what it means to truly know someone. A must-watch for fans of thoughtful storytelling.' },
-  { id: 'r2', title: 'Mushishi', genres: ['Slice of Life','Supernatural'], year: 2005, rating: 8.7, period: 'Classic Pick', category: 'Calm', featured: false, poster: '../assets/images/posters/placeholder-poster.svg', description: 'A meditative anthology that follows Ginko through mysterious encounters with lifeforms called Mushi.' },
-  { id: 'r3', title: 'Made in Abyss', genres: ['Adventure','Drama'], year: 2017, rating: 8.7, period: 'Adventure Pick', category: 'Adventure', featured: false, poster: '../assets/images/posters/placeholder-poster.svg', description: 'A beautiful yet brutal descent into an unknown world filled with wonder and danger.' },
-  { id: 'r4', title: 'Violet Evergarden', genres: ['Drama','Fantasy'], year: 2018, rating: 8.7, period: 'Emotional Pick', category: 'Drama', featured: false, poster: '../assets/images/posters/placeholder-poster.svg', description: 'A moving story about learning emotions, empathy, and the meaning behind words.' },
-  { id: 'r5', title: 'Spy x Family', genres: ['Comedy','Action'], year: 2022, rating: 8.4, period: 'Family Pick', category: 'Comedy', featured: false, poster: '../assets/images/posters/placeholder-poster.svg', description: 'A wholesome blend of espionage, comedy, and found-family charm.' }
-];
+﻿export const RECOMMENDATIONS = [];
