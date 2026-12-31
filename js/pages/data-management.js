@@ -235,14 +235,15 @@ async function loadSeiyuuList() {
 // many-to-many endpoint (seiyuu_ids). Only characters explicitly
 // selected/deselected here are touched; other seiyuu linked to the same
 // character are preserved.
-async function syncSeiyuuCharacterRoles(seiyuuId, desiredNames, original) {
+async function syncSeiyuuCharacterRoles(seiyuuId, desiredValues, original) {
   const sid = parseInt(seiyuuId, 10);
   if (!Number.isInteger(sid) || sid <= 0) return;
 
-  // Refresh character list for name resolution (read-only GET).
+  // Refresh character list for resolution (read-only GET).
   await loadCharacterList().catch(() => {});
 
-  const normalizeName = (raw) => String(raw || '').replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+  const normalizeText = (raw) => String(raw || '').trim().toLowerCase();
+  const normalizeName = (raw) => normalizeText(raw).replace(/\s*\([^)]*\)\s*$/, '').trim();
   const uniqIds = (ids) => [...new Set((ids || []).map((n) => parseInt(n, 10)).filter((n) => Number.isInteger(n) && n > 0))];
   const sameIdSet = (a, b) => {
     const aa = uniqIds(a).sort((x, y) => x - y);
@@ -250,18 +251,39 @@ async function syncSeiyuuCharacterRoles(seiyuuId, desiredNames, original) {
     return aa.length === bb.length && aa.every((v, i) => v === bb[i]);
   };
 
-  // Resolve selected role names to character IDs. Fail closed on ambiguity.
+  // Resolve selected roles to character IDs. Prefer stable character ID; fallback to legacy name.
   const desiredIds = new Set();
   const unresolved = [];
-  for (const raw of desiredNames || []) {
-    const wanted = normalizeName(raw);
-    if (!wanted) continue;
-    const matches = state.characterList.filter(c => normalizeName(c.name) === wanted);
-    if (matches.length !== 1) {
-      unresolved.push(String(raw || '').trim());
+  for (const raw of desiredValues || []) {
+    const val = String(raw ?? '').trim();
+    if (!val) continue;
+
+    // Preferred: stable numeric character ID.
+    if (/^\d+$/.test(val)) {
+      desiredIds.add(String(parseInt(val, 10)));
       continue;
     }
-    desiredIds.add(String(matches[0].id));
+
+    // Legacy fallback (old name / "Name (Anime)" value). Try full label first, then unique name-only.
+    const fullLabelMatches = state.characterList.filter((c) => {
+      const label = `${c.name || ''}${c.anime ? ` (${c.anime})` : ''}`;
+      return normalizeText(label) === normalizeText(val);
+    });
+    if (fullLabelMatches.length === 1) {
+      desiredIds.add(String(fullLabelMatches[0].id));
+      continue;
+    }
+
+    const wantedName = normalizeName(val);
+    const nameMatches = wantedName
+      ? state.characterList.filter((c) => normalizeName(c.name) === wantedName)
+      : [];
+    if (nameMatches.length === 1) {
+      desiredIds.add(String(nameMatches[0].id));
+      continue;
+    }
+
+    unresolved.push(val);
   }
   if (unresolved.length > 0) {
     throw new Error(`Sinkronisasi dibatalkan: karakter tidak dapat dicocokkan dengan aman (${unresolved.join(', ')}). Tidak ada relasi yang diubah.`);
@@ -624,7 +646,10 @@ const CONFIG = {
         <label class="form-label">Notable Roles</label>
         <div id="roles-picker-list" class="roles-picker-list"></div>
         <button type="button" class="btn btn-secondary btn-sm" id="add-role-btn" style="margin-top:6px;">+ Tambah Role</button>
-        <input type="hidden" id="roles" value="${esc((item.roles||[]).join('\n'))}">
+        <input type="hidden" id="roles" value="${esc(((Array.isArray(item.characters) && item.characters.length)
+          ? item.characters.map(c => String(c.id ?? '')).filter(Boolean)
+          : (Array.isArray(item.roles) ? item.roles : [])
+        ).join('\n'))}">
         <p class="form-hint">Pilih karakter dari data character. Klik "Tambah Role" untuk menambah pilihan lagi.</p>
       </div>
     `;
@@ -796,7 +821,10 @@ function getPickerOptions(source) {
   }
   if (source === 'characterRole') {
     const sourceList = state.characterList.length ? state.characterList : getStore('characters', CHARACTERS);
-    return sourceList.map(c => ({ value: `${c.name} (${c.anime})`, label: `${c.name} (${c.anime})` }));
+    return sourceList.map(c => ({
+      value: String(c.id),
+      label: `${c.name}${c.anime ? ` (${c.anime})` : ''}`
+    }));
   }
   return [];
 }
@@ -1466,14 +1494,22 @@ function wireCharacterAnimePicker() {
 
 function roleRowMarkup(value='') {
   const options = getPickerOptions('characterRole');
-  const selected = options.find(o => o.value === value);
-  const display = selected ? selected.label : (value ? `${value} (tersimpan)` : '-- Pilih Character --');
-  const isPlaceholder = !value;
+  const raw = String(value ?? '').trim();
+  const selected = options.find(o => String(o.value) === raw)
+    || options.find(o => o.label.toLowerCase() === raw.toLowerCase());
+  const display = selected
+    ? selected.label
+    : (raw
+      ? (/^\d+$/.test(raw) ? `ID ${raw} (tersimpan / tidak ditemukan)` : `${raw} (tersimpan)`)
+      : '-- Pilih Character --');
+  const isPlaceholder = !raw;
+  // Store canonical ID when a legacy value matched an option.
+  const storedValue = selected ? String(selected.value) : raw;
   return `
     <div class="role-picker-row" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;">
       <div style="flex:1;min-width:0;">
         <div class="anime-picker" data-search-picker="characterRole" data-placeholder="-- Pilih Character --">
-          <input type="hidden" class="role-picker-value" value="${esc(value)}">
+          <input type="hidden" class="role-picker-value" value="${esc(storedValue)}">
           <button type="button" class="anime-picker-trigger" aria-haspopup="listbox" aria-expanded="false">
             <span class="anime-picker-label ${isPlaceholder ? 'picker-placeholder' : ''}">${esc(display)}</span>
             <span class="anime-picker-caret" aria-hidden="true">
